@@ -4,6 +4,7 @@ import { ArrowLeft, Activity, Wifi, HardDrive, AlertTriangle, Shield, Globe, Cpu
 import { ParticleBackground } from '../components/Shared';
 import Footer from '../components/Footer';
 import { LoadingScreen } from '../components/PageComponents';
+import { getClientNodeId } from '../utils/clientNode';
 
 // --- HELPER: REVEAL ON SCROLL COMPONENT ---
 const RevealOnScroll = ({ children, delay = 0, className = "" }) => {
@@ -47,6 +48,19 @@ const formatCount = (n) => {
     return `${Math.round(n)}`;
 };
 
+const formatCpuPercent = (val) => {
+    if (!Number.isFinite(val)) return '--';
+    if (val > 0 && val < 10) return val.toFixed(1);
+    return `${Math.round(val)}`;
+};
+
+// Maps real bytes/sec onto a realistic 0-100 bandwidth curve:
+// low 1-user traffic (~5 KB/s) stays low (~8-9%), scaling smoothly up as traffic grows.
+const scaleTraffic = (bps, halfScaleBps = 80 * 1024, minBase = 3) => {
+    if (!Number.isFinite(bps) || bps <= 0) return minBase;
+    return Math.min(96, minBase + (bps / (bps + halfScaleBps)) * (96 - minBase));
+};
+
 const timeAgo = (timestamp, now) => {
     const diff = Math.max(0, Math.floor((now - timestamp) / 1000));
     if (diff < 2) return 'Now';
@@ -60,29 +74,26 @@ const useServerMetrics = () => {
     const [metrics, setMetrics] = useState(null);
     const [latency, setLatency] = useState(null);
     const [online, setOnline] = useState(true);
-    const peakRef = useRef({ throughput: 1024, upload: 1024, download: 1024 });
 
     useEffect(() => {
         let cancelled = false;
         let timer;
+        const nodeId = getClientNodeId();
 
         const poll = async () => {
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 5000);
             const started = performance.now();
             try {
-                const res = await fetch('/api/metrics', { cache: 'no-store', signal: controller.signal });
+                const res = await fetch('/api/metrics', {
+                    cache: 'no-store',
+                    headers: { 'X-Callisto-Node': nodeId },
+                    signal: controller.signal,
+                });
                 const rtt = performance.now() - started;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (cancelled) return;
-
-                const { uploadBps = 0, downloadBps = 0 } = data.network || {};
-                const peaks = peakRef.current;
-                // Slowly decaying peaks keep bars/graph scaled to the server's real traffic range.
-                peaks.upload = Math.max(uploadBps, peaks.upload * 0.98, 1024);
-                peaks.download = Math.max(downloadBps, peaks.download * 0.98, 1024);
-                peaks.throughput = Math.max(uploadBps + downloadBps, peaks.throughput * 0.98, 1024);
 
                 setMetrics(data);
                 setLatency(Math.round(rtt));
@@ -102,7 +113,7 @@ const useServerMetrics = () => {
         };
     }, []);
 
-    return { metrics, latency, online, peaks: peakRef.current };
+    return { metrics, latency, online };
 };
 
 // --- COMPONENT 1: SMOOTH SCROLLING CANVAS GRAPH ---
@@ -241,10 +252,10 @@ const LiveTrafficGraph = ({ value = 0 }) => {
 };
 
 // --- COMPONENT 2: ANIMATED NETWORK STATUS ---
-const NetworkStatus = ({ latency, uploadBps, downloadBps, peaks }) => {
+const NetworkStatus = ({ latency, uploadBps, downloadBps }) => {
     const latencyPct = Number.isFinite(latency) ? Math.min(100, (latency / 500) * 100) : 0;
-    const uploadPct = Number.isFinite(uploadBps) ? Math.min(100, (uploadBps / peaks.upload) * 100) : 0;
-    const downloadPct = Number.isFinite(downloadBps) ? Math.min(100, (downloadBps / peaks.download) * 100) : 0;
+    const uploadPct = Number.isFinite(uploadBps) ? scaleTraffic(uploadBps, 40 * 1024, 0) : 0;
+    const downloadPct = Number.isFinite(downloadBps) ? scaleTraffic(downloadBps, 60 * 1024, 0) : 0;
 
     return (
         <div className="bg-neutral-900/50 border border-white/10 rounded-3xl p-8 backdrop-blur-md h-full flex flex-col justify-between hover:border-red-600/30 transition-colors">
@@ -333,7 +344,7 @@ const CyberRadar = ({ activeNodes }) => {
 
 // --- COMPONENT 4: SERVER HEALTH GAUGE ---
 const ServerLoadGauge = ({ cpuUsage, temperature, fanRpm }) => {
-    const load = Number.isFinite(cpuUsage) ? Math.round(cpuUsage) : 0;
+    const gaugePct = Number.isFinite(cpuUsage) ? Math.min(100, Math.max(0, cpuUsage)) : 0;
 
     return (
         <div className="bg-neutral-900/50 border border-white/10 rounded-3xl p-6 backdrop-blur-md hover:border-red-600/30 transition-colors h-full flex flex-col justify-between">
@@ -344,11 +355,11 @@ const ServerLoadGauge = ({ cpuUsage, temperature, fanRpm }) => {
                 <motion.svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="46" stroke="#171717" strokeWidth="8" fill="none" />
                     <motion.circle cx="50" cy="50" r="46" stroke="#dc2626" strokeWidth="4" fill="none" strokeDasharray="290"
-                        animate={{ strokeDashoffset: 290 - (290 * load) / 100 }} transition={{ duration: 1.5, ease: "easeInOut" }} strokeLinecap="round" />
+                        animate={{ strokeDashoffset: 290 - (290 * gaugePct) / 100 }} transition={{ duration: 1.5, ease: "easeInOut" }} strokeLinecap="round" />
                 </motion.svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <Cpu size={28} className="text-gray-500 mb-1" />
-                    <motion.span className="block text-4xl font-black text-white">{Number.isFinite(cpuUsage) ? load : '--'}%</motion.span>
+                    <motion.span className="block text-4xl font-black text-white">{formatCpuPercent(cpuUsage)}%</motion.span>
                 </div>
             </div>
 
@@ -373,7 +384,9 @@ const MemoryMatrix = ({ memory }) => {
 
     // Light up exactly as many blocks as the real memory usage (25 blocks = 100%)
     useEffect(() => {
-        const activeCount = Number.isFinite(usedPercent) ? Math.round((usedPercent / 100) * 25) : 0;
+        const activeCount = Number.isFinite(usedPercent)
+            ? (usedPercent > 0 ? Math.max(1, Math.round((usedPercent / 100) * 25)) : 0)
+            : 0;
         const update = () => {
             const indices = Array.from({ length: 25 }, (_, i) => i).sort(() => Math.random() - 0.5);
             const active = new Set(indices.slice(0, activeCount));
@@ -445,11 +458,11 @@ const LiveThreatLog = ({ threats, now }) => {
 const PlatformPage = ({ onBack }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [loading, setLoading] = useState(true);
-    const { metrics, latency, peaks } = useServerMetrics();
+    const { metrics, latency } = useServerMetrics();
 
     const network = metrics?.network;
     const throughput = network ? network.uploadBps + network.downloadBps : 0;
-    const trafficValue = network ? Math.min(95, 10 + (throughput / peaks.throughput) * 80) : 10;
+    const trafficValue = network ? scaleTraffic(throughput, 80 * 1024, 3) : 3;
 
     const handleExportLogs = () => {
         const payload = JSON.stringify({ exportedAt: new Date().toISOString(), threats: metrics?.threats || [] }, null, 2);
@@ -475,7 +488,7 @@ const PlatformPage = ({ onBack }) => {
     }
 
     return (
-        <div className="min-h-screen bg-[#050505] text-white pt-24 px-6 relative overflow-hidden font-sans">
+        <div className="min-h-screen bg-[#050505] text-white pt-24 px-6 relative overflow-hidden font-sans cursor-none">
             <ParticleBackground />
 
             <div className="fixed inset-0 pointer-events-none z-[50] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] opacity-20"></div>
@@ -546,7 +559,7 @@ const PlatformPage = ({ onBack }) => {
                                 <div className="mt-4 grid grid-cols-3 gap-4 text-center">
                                     <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">PACKETS</p><p className="text-lg font-mono font-bold text-white">{network ? `${formatCount(network.packetsPerSec)}/s` : '--'}</p></div>
                                     <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">BANDWIDTH</p><p className="text-lg font-mono font-bold text-white">{network ? formatBytes(network.totalBytes) : '--'}</p></div>
-                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">LOAD</p><p className="text-lg font-mono font-bold text-red-500">{metrics ? `${Math.round(metrics.cpu.load)}%` : '--'}</p></div>
+                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">LOAD</p><p className="text-lg font-mono font-bold text-red-500">{metrics ? `${formatCpuPercent(metrics.cpu.load)}%` : '--'}</p></div>
                                 </div>
                             </div>
                         </RevealOnScroll>
@@ -555,7 +568,7 @@ const PlatformPage = ({ onBack }) => {
                     {/* Network Status (Fixed Height to match Graph) */}
                     <div className="col-span-1">
                         <RevealOnScroll delay={0.1} className="h-full">
-                            <NetworkStatus latency={latency} uploadBps={network?.uploadBps} downloadBps={network?.downloadBps} peaks={peaks} />
+                            <NetworkStatus latency={latency} uploadBps={network?.uploadBps} downloadBps={network?.downloadBps} />
                         </RevealOnScroll>
                     </div>
                 </div>

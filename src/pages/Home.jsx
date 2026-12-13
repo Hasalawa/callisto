@@ -19,16 +19,8 @@ import thusharaImg from '../assets/team/thushara.jpg';
 import prasannaImg from '../assets/team/prasanna.jpg';
 import krishanImg from '../assets/team/krishan.jpg';
 
-const Home = ({ navigateTo }) => {
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const [isHovering, setIsHovering] = useState(false);
+const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-    useEffect(() => {
-        const mouseMove = (e) => setMousePosition({ x: e.clientX, y: e.clientY });
-        window.addEventListener("mousemove", mouseMove);
-        return () => window.removeEventListener("mousemove", mouseMove);
-    }, []);
 
     const navLinks = ['Services', 'Process', 'Projects', 'Pricing', 'Team', 'Contact'];
 
@@ -194,7 +186,6 @@ const Home = ({ navigateTo }) => {
     return (
         <div className="bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white cursor-none overflow-x-hidden relative">
             <ParticleBackground />
-            <div className="fixed top-0 left-0 w-6 h-6 bg-red-600 rounded-full pointer-events-none z-[100] hidden md:block mix-blend-screen blur-[2px]" style={{ left: mousePosition.x - 12, top: mousePosition.y - 12, transform: isHovering ? 'scale(3)' : 'scale(1)', transition: 'transform 0.1s' }} />
 
             <Navbar isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} navLinks={navLinks} setIsHovering={setIsHovering} />
 
@@ -234,10 +225,10 @@ const Home = ({ navigateTo }) => {
             </div>
 
             {/* --- STATS --- */}
-            <section className="pb-8 pt-16 md:py-20 px-6 border-b border-white/5">
-                <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <Counter from={0} to={85} label="Projects" />
-                    <Counter from={0} to={12} label="Countries" />
+            <section className="pb-8 pt-16 md:py-20 px-4 sm:px-6 border-b border-white/5">
+                <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                    <Counter from={0} to={4} label="Projects" />
+                    <Counter from={0} to={1} label="Countries" />
                     <Counter from={0} to={99} label="Satisfaction" />
                     <Counter from={0} to={24} label="Support (Hrs)" />
                 </div>

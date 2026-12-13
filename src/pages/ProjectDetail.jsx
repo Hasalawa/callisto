@@ -381,7 +381,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
     }
 
     return (
-        <div className="min-h-screen bg-[#050505] text-white pt-4 px-6 relative font-sans overflow-hidden selection:bg-red-600 selection:text-white">
+        <div className="min-h-screen bg-[#050505] text-white pt-4 px-6 relative font-sans overflow-hidden selection:bg-red-600 selection:text-white cursor-none">
 
             {/* Background Layers */}
             <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-red-900/15 rounded-full blur-[150px] pointer-events-none"></div>
@@ -760,7 +760,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
                             </span>
                             <div className="flex flex-wrap gap-2.5">
                                 {project.tech.map((t, i) => (
-                                    <span key={i} className="px-4 py-2 bg-white/5 border border-white/10 hover:border-red-500/60 hover:bg-red-900/20 hover:shadow-[0_0_15px_rgba(220,38,38,0.2)] transition-all duration-300 rounded-lg text-xs font-mono text-gray-300 flex items-center gap-2 cursor-default backdrop-blur-sm group/tech">
+                                    <span key={i} className="px-4 py-2 bg-white/5 border border-white/10 hover:border-red-500/60 hover:bg-red-900/20 hover:shadow-[0_0_15px_rgba(220,38,38,0.2)] transition-all duration-300 rounded-lg text-xs font-mono text-gray-300 flex items-center gap-2 backdrop-blur-sm group/tech">
                                         <Code size={14} className="text-gray-500 group-hover/tech:text-red-500 transition-colors" /> {t}
                                     </span>
                                 ))}
@@ -874,7 +874,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
 
                     <div className="grid sm:grid-cols-2 gap-6 relative z-10">
                         {project.features.map((feature, idx) => (
-                            <div key={idx} className="flex items-start gap-5 p-6 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-red-500/60 hover:bg-gradient-to-r hover:from-red-900/20 hover:to-transparent transition-all duration-300 group shadow-lg hover:shadow-[0_10px_30px_rgba(220,38,38,0.15)] hover:scale-[1.02] cursor-default">
+                            <div key={idx} className="flex items-start gap-5 p-6 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-red-500/60 hover:bg-gradient-to-r hover:from-red-900/20 hover:to-transparent transition-all duration-300 group shadow-lg hover:shadow-[0_10px_30px_rgba(220,38,38,0.15)] hover:scale-[1.02]">
                                 <div className="mt-0.5 bg-black border border-white/10 text-red-500/70 p-2.5 rounded-xl group-hover:bg-red-600 group-hover:text-white group-hover:border-red-500 group-hover:shadow-[0_0_20px_rgba(220,38,38,0.6)] group-hover:-rotate-12 transition-all duration-300 shadow-md">
                                     <Check size={20} strokeWidth={3} />
                                 </div>
