@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
+const { trafficMiddleware, firewallMiddleware, metricsHandler } = require('./metrics');
 
 // Look for .env in current directory and parent directory for flexible runtime environments
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
@@ -9,7 +10,12 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const app = express();
 app.use(cors());
+app.use(trafficMiddleware);
+app.use(firewallMiddleware);
 app.use(express.json());
+
+// Real-time host server telemetry for the Platform (Command Center) page
+app.get('/api/metrics', metricsHandler);
 
 /**
  * Extracts and deduplicates all recipient email addresses from RECEIVER_EMAILS in .env.

@@ -23,10 +23,97 @@ const RevealOnScroll = ({ children, delay = 0, className = "" }) => {
     );
 };
 
+// --- HELPERS: REAL-TIME SERVER METRICS ---
+const METRICS_POLL_MS = 1500;
+
+const formatBytes = (bytes) => {
+    if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) return '--';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let value = bytes;
+    let i = 0;
+    while (value >= 1024 && i < units.length - 1) {
+        value /= 1024;
+        i++;
+    }
+    return `${value >= 100 || i === 0 ? Math.round(value) : value.toFixed(1)} ${units[i]}`;
+};
+
+const formatRate = (bytesPerSec) => (Number.isFinite(bytesPerSec) ? `${formatBytes(bytesPerSec)}/s` : '--');
+
+const formatCount = (n) => {
+    if (!Number.isFinite(n)) return '--';
+    if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+    if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+    return `${Math.round(n)}`;
+};
+
+const timeAgo = (timestamp, now) => {
+    const diff = Math.max(0, Math.floor((now - timestamp) / 1000));
+    if (diff < 2) return 'Now';
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    return `${Math.floor(diff / 3600)}h ago`;
+};
+
+// Polls the backend for real host server telemetry and measures real round-trip latency.
+const useServerMetrics = () => {
+    const [metrics, setMetrics] = useState(null);
+    const [latency, setLatency] = useState(null);
+    const [online, setOnline] = useState(true);
+    const peakRef = useRef({ throughput: 1024, upload: 1024, download: 1024 });
+
+    useEffect(() => {
+        let cancelled = false;
+        let timer;
+
+        const poll = async () => {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
+            const started = performance.now();
+            try {
+                const res = await fetch('/api/metrics', { cache: 'no-store', signal: controller.signal });
+                const rtt = performance.now() - started;
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (cancelled) return;
+
+                const { uploadBps = 0, downloadBps = 0 } = data.network || {};
+                const peaks = peakRef.current;
+                // Slowly decaying peaks keep bars/graph scaled to the server's real traffic range.
+                peaks.upload = Math.max(uploadBps, peaks.upload * 0.98, 1024);
+                peaks.download = Math.max(downloadBps, peaks.download * 0.98, 1024);
+                peaks.throughput = Math.max(uploadBps + downloadBps, peaks.throughput * 0.98, 1024);
+
+                setMetrics(data);
+                setLatency(Math.round(rtt));
+                setOnline(true);
+            } catch {
+                if (!cancelled) setOnline(false);
+            } finally {
+                clearTimeout(timeout);
+                if (!cancelled) timer = setTimeout(poll, METRICS_POLL_MS);
+            }
+        };
+
+        poll();
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, []);
+
+    return { metrics, latency, online, peaks: peakRef.current };
+};
+
 // --- COMPONENT 1: SMOOTH SCROLLING CANVAS GRAPH ---
-const LiveTrafficGraph = () => {
+const LiveTrafficGraph = ({ value = 0 }) => {
     const canvasRef = useRef(null);
     const containerRef = useRef(null);
+    const valueRef = useRef(value);
+
+    useEffect(() => {
+        valueRef.current = value;
+    }, [value]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -35,7 +122,8 @@ const LiveTrafficGraph = () => {
 
         const pointCount = 60;
         const speed = 1.5;
-        const data = Array.from({ length: pointCount + 2 }, () => Math.random() * 50 + 20);
+        let current = valueRef.current;
+        const data = Array.from({ length: pointCount + 2 }, () => current);
 
         let offset = 0;
         let stepWidth = 0;
@@ -64,7 +152,9 @@ const LiveTrafficGraph = () => {
             if (offset <= -stepWidth) {
                 offset += stepWidth;
                 data.shift();
-                data.push(Math.random() * 60 + 20);
+                // Ease toward the latest real server throughput value (0-100 scale)
+                current += (valueRef.current - current) * 0.25;
+                data.push(current);
             }
 
             ctx.clearRect(0, 0, width, height);
@@ -151,19 +241,10 @@ const LiveTrafficGraph = () => {
 };
 
 // --- COMPONENT 2: ANIMATED NETWORK STATUS ---
-const NetworkStatus = () => {
-    const [stats, setStats] = useState({ latency: 24, upload: 850, download: 1.2 });
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setStats({
-                latency: Math.floor(Math.random() * (30 - 15) + 15),
-                upload: Math.floor(Math.random() * (900 - 800) + 800),
-                download: (Math.random() * (1.5 - 1.1) + 1.1).toFixed(1)
-            });
-        }, 1500);
-        return () => clearInterval(interval);
-    }, []);
+const NetworkStatus = ({ latency, uploadBps, downloadBps, peaks }) => {
+    const latencyPct = Number.isFinite(latency) ? Math.min(100, (latency / 500) * 100) : 0;
+    const uploadPct = Number.isFinite(uploadBps) ? Math.min(100, (uploadBps / peaks.upload) * 100) : 0;
+    const downloadPct = Number.isFinite(downloadBps) ? Math.min(100, (downloadBps / peaks.download) * 100) : 0;
 
     return (
         <div className="bg-neutral-900/50 border border-white/10 rounded-3xl p-8 backdrop-blur-md h-full flex flex-col justify-between hover:border-red-600/30 transition-colors">
@@ -175,12 +256,12 @@ const NetworkStatus = () => {
                 <div className="group">
                     <div className="flex justify-between items-center pb-1">
                         <span className="text-gray-400 text-sm">Latency</span>
-                        <span className="text-green-400 font-mono text-lg">{stats.latency}ms</span>
+                        <span className="text-green-400 font-mono text-lg">{Number.isFinite(latency) ? latency : '--'}ms</span>
                     </div>
                     <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
                         <motion.div
                             className="h-full bg-green-500"
-                            animate={{ width: `${(stats.latency / 50) * 100}%` }}
+                            animate={{ width: `${latencyPct}%` }}
                             transition={{ duration: 0.5 }}
                         />
                     </div>
@@ -189,12 +270,12 @@ const NetworkStatus = () => {
                 <div className="group">
                     <div className="flex justify-between items-center pb-1">
                         <span className="text-gray-400 text-sm flex items-center gap-1"><ArrowUp size={14} /> Upload</span>
-                        <span className="text-white font-mono text-lg">{stats.upload} MB/s</span>
+                        <span className="text-white font-mono text-lg">{formatRate(uploadBps)}</span>
                     </div>
                     <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
                         <motion.div
                             className="h-full bg-red-500"
-                            animate={{ width: `${(stats.upload / 1000) * 100}%` }}
+                            animate={{ width: `${uploadPct}%` }}
                             transition={{ duration: 0.5 }}
                         />
                     </div>
@@ -203,12 +284,12 @@ const NetworkStatus = () => {
                 <div className="group">
                     <div className="flex justify-between items-center pb-1">
                         <span className="text-gray-400 text-sm flex items-center gap-1"><ArrowDown size={14} /> Download</span>
-                        <span className="text-white font-mono text-lg">{stats.download} GB/s</span>
+                        <span className="text-white font-mono text-lg">{formatRate(downloadBps)}</span>
                     </div>
                     <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
                         <motion.div
                             className="h-full bg-blue-500"
-                            animate={{ width: `${(stats.download / 2) * 100}%` }}
+                            animate={{ width: `${downloadPct}%` }}
                             transition={{ duration: 0.5 }}
                         />
                     </div>
@@ -219,7 +300,7 @@ const NetworkStatus = () => {
 };
 
 // --- COMPONENT 3: CYBER RADAR (NODES ACTIVE) ---
-const CyberRadar = () => {
+const CyberRadar = ({ activeNodes }) => {
     return (
         <div className="bg-neutral-900/40 border border-white/10 rounded-xl p-6 backdrop-blur-md flex flex-col relative overflow-hidden hover:border-red-600/30 transition-colors h-full">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-red-900/20 to-transparent"></div>
@@ -242,7 +323,7 @@ const CyberRadar = () => {
                 </div>
 
                 <div className="mt-4 text-center">
-                    <p className="text-2xl font-bold text-white">1,024</p>
+                    <p className="text-2xl font-bold text-white">{Number.isFinite(activeNodes) ? activeNodes.toLocaleString() : '--'}</p>
                     <p className="text-[10px] text-green-500">NODES SECURED</p>
                 </div>
             </div>
@@ -251,12 +332,8 @@ const CyberRadar = () => {
 }
 
 // --- COMPONENT 4: SERVER HEALTH GAUGE ---
-const ServerLoadGauge = () => {
-    const [load, setLoad] = useState(42);
-    useEffect(() => {
-        const interval = setInterval(() => { setLoad(Math.floor(Math.random() * 30) + 30); }, 2000);
-        return () => clearInterval(interval);
-    }, []);
+const ServerLoadGauge = ({ cpuUsage, temperature, fanRpm }) => {
+    const load = Number.isFinite(cpuUsage) ? Math.round(cpuUsage) : 0;
 
     return (
         <div className="bg-neutral-900/50 border border-white/10 rounded-3xl p-6 backdrop-blur-md hover:border-red-600/30 transition-colors h-full flex flex-col justify-between">
@@ -271,18 +348,18 @@ const ServerLoadGauge = () => {
                 </motion.svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <Cpu size={28} className="text-gray-500 mb-1" />
-                    <motion.span className="block text-4xl font-black text-white">{load}%</motion.span>
+                    <motion.span className="block text-4xl font-black text-white">{Number.isFinite(cpuUsage) ? load : '--'}%</motion.span>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 mt-2">
                 <div className="text-center p-2 bg-black/40 rounded border border-white/5">
                     <span className="block text-gray-500 text-[9px]">TEMP</span>
-                    <span className="text-white font-mono text-sm">42°C</span>
+                    <span className="text-white font-mono text-sm">{Number.isFinite(temperature) ? `${temperature}°C` : 'N/A'}</span>
                 </div>
                 <div className="text-center p-2 bg-black/40 rounded border border-white/5">
                     <span className="block text-gray-500 text-[9px]">FAN</span>
-                    <span className="text-white font-mono text-sm">2400</span>
+                    <span className="text-white font-mono text-sm">{Number.isFinite(fanRpm) ? fanRpm : 'N/A'}</span>
                 </div>
             </div>
         </div>
@@ -290,15 +367,22 @@ const ServerLoadGauge = () => {
 };
 
 // --- COMPONENT 5: MEMORY MATRIX ---
-const MemoryMatrix = () => {
+const MemoryMatrix = ({ memory }) => {
     const [blocks, setBlocks] = useState(Array(25).fill(false));
+    const usedPercent = memory?.usedPercent;
 
+    // Light up exactly as many blocks as the real memory usage (25 blocks = 100%)
     useEffect(() => {
-        const interval = setInterval(() => {
-            setBlocks(prev => prev.map(() => Math.random() > 0.6));
-        }, 800);
+        const activeCount = Number.isFinite(usedPercent) ? Math.round((usedPercent / 100) * 25) : 0;
+        const update = () => {
+            const indices = Array.from({ length: 25 }, (_, i) => i).sort(() => Math.random() - 0.5);
+            const active = new Set(indices.slice(0, activeCount));
+            setBlocks(Array.from({ length: 25 }, (_, i) => active.has(i)));
+        };
+        update();
+        const interval = setInterval(update, 800);
         return () => clearInterval(interval);
-    }, []);
+    }, [usedPercent]);
 
     return (
         <div className="bg-neutral-900/50 border border-white/10 rounded-3xl p-6 backdrop-blur-md hover:border-red-600/30 transition-colors h-full flex flex-col">
@@ -313,36 +397,19 @@ const MemoryMatrix = () => {
                 ))}
             </div>
             <div className="mt-4 flex justify-between text-[10px] font-mono text-gray-500">
-                <span>ALLOCATED: 64%</span>
-                <span>FREE: 12GB</span>
+                <span>ALLOCATED: {Number.isFinite(usedPercent) ? `${Math.round(usedPercent)}%` : '--'}</span>
+                <span>FREE: {memory ? formatBytes(memory.free).replace(' ', '') : '--'}</span>
             </div>
         </div>
     )
 }
 
 // --- COMPONENT 6: LIVE THREAT LOG ---
-const LiveThreatLog = () => {
-    const [logs, setLogs] = useState([
-        { id: 1, type: "SQL Injection", ip: "192.168.4.22", status: "BLOCKED", time: "Now" },
-        { id: 2, type: "XSS Attempt", ip: "45.22.11.90", status: "BLOCKED", time: "2s ago" },
-        { id: 3, type: "Brute Force", ip: "10.0.0.5", status: "MITIGATED", time: "5s ago" },
-    ]);
-
-    useEffect(() => {
-        const types = ["DDoS Attack", "Malware", "Phishing", "SQL Injection", "Port Scan"];
-        const ips = ["172.16.0.1", "10.20.30.40", "192.168.1.1", "8.8.8.8", "Unknown Proxy"];
-        const interval = setInterval(() => {
-            const newLog = {
-                id: Date.now(),
-                type: types[Math.floor(Math.random() * types.length)],
-                ip: ips[Math.floor(Math.random() * ips.length)],
-                status: "BLOCKED",
-                time: "Just now"
-            };
-            setLogs(prev => [newLog, ...prev.slice(0, 4)]);
-        }, 2000);
-        return () => clearInterval(interval);
-    }, []);
+const LiveThreatLog = ({ threats, now }) => {
+    // Real requests blocked by the backend firewall (latest 5)
+    const logs = (threats && threats.length > 0)
+        ? threats.slice(0, 5).map((t) => ({ ...t, time: timeAgo(t.timestamp, now) }))
+        : [{ id: 'all-clear', type: threats ? "No Threats Detected" : "Awaiting Telemetry", ip: "--", status: threats ? "SECURE" : "SYNCING", time: "Now" }];
 
     return (
         <div className="w-full overflow-hidden">
@@ -378,6 +445,21 @@ const LiveThreatLog = () => {
 const PlatformPage = ({ onBack }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [loading, setLoading] = useState(true);
+    const { metrics, latency, peaks } = useServerMetrics();
+
+    const network = metrics?.network;
+    const throughput = network ? network.uploadBps + network.downloadBps : 0;
+    const trafficValue = network ? Math.min(95, 10 + (throughput / peaks.throughput) * 80) : 10;
+
+    const handleExportLogs = () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), threats: metrics?.threats || [] }, null, 2);
+        const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `callisto-firewall-logs-${Date.now()}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+    };
 
     useEffect(() => {
         setTimeout(() => setLoading(false), 2000);
@@ -459,12 +541,12 @@ const PlatformPage = ({ onBack }) => {
                                         <span className="w-1.5 h-4 bg-red-600"></span>
                                         <h3 className="text-lg font-bold text-gray-200">GLOBAL NETWORK TRAFFIC</h3>
                                     </div>
-                                    <LiveTrafficGraph />
+                                    <LiveTrafficGraph value={trafficValue} />
                                 </div>
                                 <div className="mt-4 grid grid-cols-3 gap-4 text-center">
-                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">PACKETS</p><p className="text-lg font-mono font-bold text-white">4.2M/s</p></div>
-                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">BANDWIDTH</p><p className="text-lg font-mono font-bold text-white">12 GB</p></div>
-                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">LOAD</p><p className="text-lg font-mono font-bold text-red-500">84%</p></div>
+                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">PACKETS</p><p className="text-lg font-mono font-bold text-white">{network ? `${formatCount(network.packetsPerSec)}/s` : '--'}</p></div>
+                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">BANDWIDTH</p><p className="text-lg font-mono font-bold text-white">{network ? formatBytes(network.totalBytes) : '--'}</p></div>
+                                    <div className="bg-black/40 p-2 rounded border border-white/5"><p className="text-[10px] text-gray-500">LOAD</p><p className="text-lg font-mono font-bold text-red-500">{metrics ? `${Math.round(metrics.cpu.load)}%` : '--'}</p></div>
                                 </div>
                             </div>
                         </RevealOnScroll>
@@ -473,16 +555,16 @@ const PlatformPage = ({ onBack }) => {
                     {/* Network Status (Fixed Height to match Graph) */}
                     <div className="col-span-1">
                         <RevealOnScroll delay={0.1} className="h-full">
-                            <NetworkStatus />
+                            <NetworkStatus latency={latency} uploadBps={network?.uploadBps} downloadBps={network?.downloadBps} peaks={peaks} />
                         </RevealOnScroll>
                     </div>
                 </div>
 
                 {/* --- ROW 2 --- */}
                 <div className="grid md:grid-cols-3 gap-6 mb-6">
-                    <RevealOnScroll delay={0.2}><CyberRadar /></RevealOnScroll>
-                    <RevealOnScroll delay={0.3}><ServerLoadGauge /></RevealOnScroll>
-                    <RevealOnScroll delay={0.4}><MemoryMatrix /></RevealOnScroll>
+                    <RevealOnScroll delay={0.2}><CyberRadar activeNodes={metrics?.activeNodes} /></RevealOnScroll>
+                    <RevealOnScroll delay={0.3}><ServerLoadGauge cpuUsage={metrics?.cpu.usage} temperature={metrics?.cpu.temperature} fanRpm={metrics?.cpu.fanRpm} /></RevealOnScroll>
+                    <RevealOnScroll delay={0.4}><MemoryMatrix memory={metrics?.memory} /></RevealOnScroll>
                 </div>
 
                 {/* --- ROW 3 --- */}
@@ -490,9 +572,9 @@ const PlatformPage = ({ onBack }) => {
                     <div className="bg-neutral-900/50 border border-white/10 rounded-3xl p-8 backdrop-blur-md relative overflow-hidden hover:border-red-600/30 transition-colors">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold flex items-center gap-2"><Shield className="text-red-500" /> Firewall Logs</h3>
-                            <button className="text-xs text-red-500 border border-red-500/30 px-3 py-1 rounded hover:bg-red-500/10 transition-colors">EXPORT LOGS</button>
+                            <button onClick={handleExportLogs} className="text-xs text-red-500 border border-red-500/30 px-3 py-1 rounded hover:bg-red-500/10 transition-colors">EXPORT LOGS</button>
                         </div>
-                        <LiveThreatLog />
+                        <LiveThreatLog threats={metrics?.threats} now={currentTime.getTime()} />
                     </div>
                 </RevealOnScroll>
 
