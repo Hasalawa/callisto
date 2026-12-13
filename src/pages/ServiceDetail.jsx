@@ -443,7 +443,7 @@ const ServiceDetail = ({ serviceId, onBack }) => {
     }
 
     return (
-        <div className="min-h-screen bg-[#050505] text-white pt-24 px-6 relative overflow-hidden font-sans group/spotlight" onMouseMove={handleMouseMove}>
+        <div className="min-h-screen bg-[#050505] text-white pt-24 px-6 relative overflow-hidden font-sans group/spotlight cursor-none" onMouseMove={handleMouseMove}>
 
             <ScanlineOverlay />
 
@@ -800,7 +800,7 @@ const ServiceDetail = ({ serviceId, onBack }) => {
                                 <div className="p-1.5 bg-red-600 rounded text-white shadow-[0_0_15px_rgba(220,38,38,0.5)]">
                                     <ServiceIcon size={18} />
                                 </div>
-                                <ScrambleText text={`/// SYSTEM PROTOCOL: ${serviceId}`} className="text-red-500 font-mono text-sm tracking-widest uppercase cursor-default" />
+                                <ScrambleText text={`/// SYSTEM PROTOCOL: ${serviceId}`} className="text-red-500 font-mono text-sm tracking-widest uppercase" />
                             </motion.div>
 
                             {/* --- FIXED: WRAPPING WORDS + STAGGERED 3D REVEAL + GLITCH ON HOVER --- */}
@@ -950,7 +950,7 @@ const ServiceDetail = ({ serviceId, onBack }) => {
                                     <motion.div className="w-full bg-red-600 origin-top" style={{ height: "100%", scaleY: scrollYProgress }} />
                                 </div>
                                 {[{ step: "01", title: "Analysis", desc: "Requirement gathering." }, { step: "02", title: "Development", desc: "Agile sprints." }, { step: "03", title: "Deployment", desc: "Go-live." }].map((phase, idx) => (
-                                    <div key={idx} className="relative flex gap-4 group cursor-default">
+                                    <div key={idx} className="relative flex gap-4 group">
                                         <div className="w-6 h-6 rounded-full bg-black border-2 border-white/20 group-hover:border-red-500 z-10 flex items-center justify-center transition-colors">
                                             <motion.div
                                                 className="w-1.5 h-1.5 rounded-full bg-white/50 group-hover:bg-red-500 transition-colors"
@@ -977,7 +977,7 @@ const ServiceDetail = ({ serviceId, onBack }) => {
                             <h4 className="text-sm font-bold text-gray-400 mb-4 uppercase tracking-wider">Tech Stack</h4>
                             <div className="grid grid-cols-2 gap-3">
                                 {service.tech && service.tech.map((t, idx) => (
-                                    <div key={idx} className="relative bg-neutral-900 border border-white/10 p-3 rounded-lg flex items-center gap-3 overflow-hidden group hover:border-red-500/50 transition-all cursor-default">
+                                    <div key={idx} className="relative bg-neutral-900 border border-white/10 p-3 rounded-lg flex items-center gap-3 overflow-hidden group hover:border-red-500/50 transition-all">
                                         {/* --- DATA STREAM FLOW ANIMATION --- */}
                                         <motion.div
                                             className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(220,38,38,0.1),transparent)]"

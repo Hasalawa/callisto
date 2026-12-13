@@ -110,7 +110,7 @@ const NotFound = ({ path = '', onHome }) => {
         : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay, ease } });
 
     return (
-        <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white">
+        <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white cursor-none">
             <style>{CSS}</style>
 
             <ParticleBackground />

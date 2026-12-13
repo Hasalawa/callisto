@@ -404,25 +404,52 @@ export const TeamMember = ({ name, role, img }) => {
 
 // --- 6. ANIMATED COUNTER ---
 export const Counter = ({ from, to, label }) => {
-  const nodeRef = useRef();
-  const isInView = useInView(nodeRef, { once: false, margin: "-100px" });
+  const cardRef = useRef(null);
+  const [displayValue, setDisplayValue] = useState(from);
+  const isInView = useInView(cardRef, { once: false, amount: 0.15 });
+
   useEffect(() => {
     if (!isInView) return;
-    const node = nodeRef.current;
-    const controls = { duration: 2000, easing: "ease-out" };
+
+    let animationFrameId = null;
     let startTime = null;
+    const duration = 1600;
+
     const step = (timestamp) => {
       if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / controls.duration, 1);
-      node.textContent = Math.floor(progress * (to - from) + from);
-      if (progress < 1) window.requestAnimationFrame(step);
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      // Smooth ease-out cubic so both small (1, 4) and large (24, 99) targets animate cleanly
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(Math.round(from + (to - from) * eased));
+
+      if (progress < 1) {
+        animationFrameId = window.requestAnimationFrame(step);
+      } else {
+        setDisplayValue(to);
+      }
     };
-    window.requestAnimationFrame(step);
+
+    animationFrameId = window.requestAnimationFrame(step);
+
+    return () => {
+      if (animationFrameId !== null) {
+        window.cancelAnimationFrame(animationFrameId);
+      }
+    };
   }, [from, to, isInView]);
+
   return (
-    <div className="text-center px-10 py-12 bg-neutral-900 border border-white/10 rounded-2xl hover:border-red-600 transition-colors duration-500">
-      <div className="text-5xl font-black text-white mb-2 flex justify-center items-baseline"><span ref={nodeRef}>{from}</span><span className="text-red-600">+</span></div>
-      <div className="text-gray-400 text-sm uppercase tracking-widest font-mono">{label}</div>
+    <div
+      ref={cardRef}
+      className="flex flex-col items-center justify-center text-center px-3 py-8 sm:px-6 md:px-10 md:py-12 bg-neutral-900 border border-white/10 rounded-2xl hover:border-red-600 transition-colors duration-500 overflow-hidden"
+    >
+      <div className="text-4xl sm:text-5xl font-black text-white mb-2 flex justify-center items-baseline tabular-nums">
+        <span>{displayValue}</span>
+        <span className="text-red-600">+</span>
+      </div>
+      <div className="text-gray-400 text-[11px] sm:text-xs md:text-sm uppercase tracking-wider md:tracking-widest font-mono text-center w-full break-words leading-snug">
+        {label}
+      </div>
     </div>
   );
 };
@@ -448,7 +475,7 @@ export const LoadingScreen = ({
   subtitle = "SYSTEM INITIALIZING..."
 }) => {
   return (
-    <div className="fixed inset-0 bg-black z-[999] flex items-center justify-center flex-col text-center">
+    <div className="fixed inset-0 bg-black z-[999] flex items-center justify-center flex-col text-center cursor-none">
       <div className="relative flex items-center justify-center mb-6 w-28 h-28 group flex-shrink-0">
         <div className="absolute inset-0 rounded-full border-[3px] border-red-600/30 border-t-red-500 animate-[spin_4s_linear_infinite]"></div>
 

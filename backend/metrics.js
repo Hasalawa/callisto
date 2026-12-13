@@ -1,9 +1,8 @@
 /**
  * Callisto Platform - Real-time host server telemetry + lightweight firewall.
  *
- * Uses only Node.js built-ins (os, fs) so it works locally (Windows/macOS/Linux),
- * in Docker, and on Vercel's Linux runtime. Linux-only sources (/proc, /sys) are
- * read when available; otherwise application-level counters are used.
+ * Uses only Node.js built-ins (os, fs, process) so it works locally (Windows/macOS/Linux),
+ * in Docker, and on Vercel's Linux serverless runtime.
  */
 const os = require('os');
 const fs = require('fs');
@@ -17,8 +16,8 @@ const appCounters = {
     bytesOut: 0,
 };
 
-const recentClients = new Map(); // ip -> last seen timestamp
-const ACTIVE_CLIENT_WINDOW_MS = 5 * 60 * 1000;
+const recentClients = new Map(); // clientKey -> last seen timestamp
+const ACTIVE_CLIENT_WINDOW_MS = 60 * 1000; // 60s live presence window
 
 const threatLog = []; // newest first
 const MAX_THREAT_LOG = 50;
@@ -29,20 +28,30 @@ const rateBuckets = new Map(); // `${scope}:${ip}` -> { count, windowStart }
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
-function readFileSafe(path) {
+function readFileSafe(filePath) {
     try {
-        return fs.readFileSync(path, 'utf8');
+        return fs.readFileSync(filePath, 'utf8');
     } catch {
         return null;
     }
 }
 
 function getClientIp(req) {
-    const forwarded = req.headers['x-forwarded-for'];
+    const forwarded = req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'];
     const ip = forwarded
         ? String(forwarded).split(',')[0].trim()
         : (req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown');
     return String(ip).replace(/^::ffff:/, '');
+}
+
+function getClientKey(req, ip) {
+    const nodeHeader = req.headers['x-callisto-node'];
+    if (nodeHeader && typeof nodeHeader === 'string') {
+        const cleaned = nodeHeader.trim().slice(0, 64);
+        if (cleaned) return `node:${cleaned}`;
+    }
+    const ua = String(req.headers['user-agent'] || '').slice(0, 48);
+    return `ip:${ip}|${ua}`;
 }
 
 // Mask the last part of the IP so visitor addresses are never exposed publicly.
@@ -84,20 +93,21 @@ function hitRateLimit(scope, ip, limit, windowMs) {
 // Periodic cleanup so maps never grow unbounded on long-running servers.
 setInterval(() => {
     const now = Date.now();
-    for (const [ip, seen] of recentClients) {
-        if (now - seen > ACTIVE_CLIENT_WINDOW_MS) recentClients.delete(ip);
+    for (const [key, seen] of recentClients) {
+        if (now - seen > ACTIVE_CLIENT_WINDOW_MS) recentClients.delete(key);
     }
     for (const [key, bucket] of rateBuckets) {
         if (now - bucket.windowStart > 10 * 60 * 1000) rateBuckets.delete(key);
     }
-}, 60 * 1000).unref();
+}, 30 * 1000).unref();
 
 // --------------------------------------------------------------------------
 // Middleware: traffic accounting
 // --------------------------------------------------------------------------
 function trafficMiddleware(req, res, next) {
     const ip = getClientIp(req);
-    recentClients.set(ip, Date.now());
+    const clientKey = getClientKey(req, ip);
+    recentClients.set(clientKey, Date.now());
     appCounters.requests += 1;
     appCounters.bytesIn += Number(req.headers['content-length'] || 0) + 400; // ~headers
 
@@ -143,14 +153,17 @@ function firewallMiddleware(req, res, next) {
         }
     }
 
-    // 3. Flood protection (DDoS)
-    if (hitRateLimit('global', ip, 300, 60 * 1000)) {
+    // 3. Flood protection (DDoS) - higher threshold on telemetry polling so shared Wi-Fi teams aren't throttled
+    const isTelemetryRoute = /\/(metrics|heartbeat)\/?$/.test(req.path || '');
+    const floodLimit = isTelemetryRoute ? 2400 : 300;
+    const floodScope = isTelemetryRoute ? 'telemetry' : 'global';
+    if (hitRateLimit(floodScope, ip, floodLimit, 60 * 1000)) {
         addThreat('DDoS Attack', ip, 'MITIGATED');
         return res.status(429).json({ success: false, message: 'Too many requests.' });
     }
 
     // 4. Brute force / spam protection on the contact form
-    if (req.method === 'POST' && req.path === '/api/contact' && hitRateLimit('contact', ip, 5, 60 * 1000)) {
+    if (req.method === 'POST' && /\/contact\/?$/.test(req.path || '') && hitRateLimit('contact', ip, 5, 60 * 1000)) {
         addThreat('Brute Force', ip, 'MITIGATED');
         return res.status(429).json({ success: false, message: 'Too many submissions. Please wait a minute.' });
     }
@@ -159,8 +172,54 @@ function firewallMiddleware(req, res, next) {
 }
 
 // --------------------------------------------------------------------------
-// System readers
+// System readers (OS + Linux cgroup v1/v2 container awareness)
 // --------------------------------------------------------------------------
+function getEffectiveCores() {
+    const hostCores = os.cpus().length || 1;
+
+    // cgroup v2: /sys/fs/cgroup/cpu.max -> "<quota> <period>" or "max 100000"
+    const cg2 = readFileSafe('/sys/fs/cgroup/cpu.max');
+    if (cg2) {
+        const [quotaStr, periodStr] = cg2.trim().split(/\s+/);
+        if (quotaStr && quotaStr !== 'max') {
+            const quota = Number(quotaStr);
+            const period = Number(periodStr) || 100000;
+            if (Number.isFinite(quota) && quota > 0 && period > 0) {
+                return Math.max(0.25, Math.min(hostCores, quota / period));
+            }
+        }
+    }
+
+    // cgroup v1: cpu.cfs_quota_us / cpu.cfs_period_us
+    const q1 = readFileSafe('/sys/fs/cgroup/cpu/cpu.cfs_quota_us');
+    const p1 = readFileSafe('/sys/fs/cgroup/cpu/cpu.cfs_period_us');
+    if (q1 && p1) {
+        const quota = Number(q1.trim());
+        const period = Number(p1.trim()) || 100000;
+        if (Number.isFinite(quota) && quota > 0 && period > 0) {
+            return Math.max(0.25, Math.min(hostCores, quota / period));
+        }
+    }
+
+    return hostCores;
+}
+
+function readCgroupCpuUsec() {
+    // cgroup v2: usage_usec line in /sys/fs/cgroup/cpu.stat
+    const stat2 = readFileSafe('/sys/fs/cgroup/cpu.stat');
+    if (stat2) {
+        const match = stat2.match(/^usage_usec\s+(\d+)/m);
+        if (match) return Number(match[1]);
+    }
+    // cgroup v1: nanoseconds in /sys/fs/cgroup/cpuacct/cpuacct.usage
+    const stat1 = readFileSafe('/sys/fs/cgroup/cpuacct/cpuacct.usage');
+    if (stat1) {
+        const ns = Number(stat1.trim());
+        if (Number.isFinite(ns) && ns > 0) return ns / 1000;
+    }
+    return null;
+}
+
 function cpuSnapshot() {
     let idle = 0;
     let total = 0;
@@ -168,29 +227,71 @@ function cpuSnapshot() {
         for (const value of Object.values(cpu.times)) total += value;
         idle += cpu.times.idle;
     }
-    return { idle, total, time: Date.now() };
+    const proc = process.cpuUsage();
+    return {
+        idle,
+        total,
+        procUsec: proc.user + proc.system,
+        cgroupUsec: readCgroupCpuUsec(),
+        hrTimeNs: process.hrtime.bigint(),
+        time: Date.now(),
+    };
 }
 
 let lastCpu = cpuSnapshot();
 
-async function getCpuUsage() {
+async function getCpuUsage(effectiveCores) {
     let prev = lastCpu;
-    // If the last sample is too fresh/old (e.g. cold serverless start), take a short sample.
-    if (Date.now() - prev.time < 150 || Date.now() - prev.time > 30000) {
+    const ageMs = Date.now() - prev.time;
+
+    // On cold start or stale sample, take a fresh 120ms measurement window.
+    if (ageMs < 100 || ageMs > 30000) {
         prev = cpuSnapshot();
-        await new Promise((r) => setTimeout(r, 150));
+        await new Promise((r) => setTimeout(r, 120));
     }
+
     const current = cpuSnapshot();
     lastCpu = current;
+
+    // 1. OS-wide tick ratio (/proc/stat or Windows/macOS kernel ticks)
     const totalDiff = current.total - prev.total;
     const idleDiff = current.idle - prev.idle;
-    if (totalDiff <= 0) return 0;
-    return Math.max(0, Math.min(100, ((totalDiff - idleDiff) / totalDiff) * 100));
+    const osPct = totalDiff > 0 ? ((totalDiff - idleDiff) / totalDiff) * 100 : 0;
+
+    // 2. Microsecond-accurate container / Node process CPU usage
+    // Captures fast (<10ms) serverless bursts that coarse 10ms /proc/stat jiffies miss.
+    const elapsedUsec = Number(current.hrTimeNs - prev.hrTimeNs) / 1000;
+    let finePct = 0;
+    if (elapsedUsec > 0) {
+        const capacityUsec = elapsedUsec * effectiveCores;
+        if (current.cgroupUsec !== null && prev.cgroupUsec !== null && current.cgroupUsec >= prev.cgroupUsec) {
+            finePct = ((current.cgroupUsec - prev.cgroupUsec) / capacityUsec) * 100;
+        } else {
+            const procDiff = Math.max(0, current.procUsec - prev.procUsec);
+            finePct = (procDiff / capacityUsec) * 100;
+        }
+    }
+
+    const combined = Math.max(osPct, finePct);
+    return Math.max(0, Math.min(100, combined));
 }
 
 function getMemory() {
     let total = os.totalmem();
-    let used = total - os.freemem();
+    let free = os.freemem();
+
+    // On bare-metal Linux, MemAvailable is more accurate than MemFree (which excludes reclaimable page cache).
+    const meminfo = readFileSafe('/proc/meminfo');
+    if (meminfo) {
+        const availMatch = meminfo.match(/^MemAvailable:\s+(\d+)\s+kB/m);
+        if (availMatch) {
+            const availBytes = Number(availMatch[1]) * 1024;
+            if (Number.isFinite(availBytes) && availBytes > 0 && availBytes <= total) {
+                free = availBytes;
+            }
+        }
+    }
+    let used = Math.max(0, total - free);
 
     // Respect container limits (Docker / Vercel) when cgroup v2 / v1 data is available.
     const cgMax = readFileSafe('/sys/fs/cgroup/memory.max') || readFileSafe('/sys/fs/cgroup/memory/memory.limit_in_bytes');
@@ -200,9 +301,9 @@ function getMemory() {
     if (Number.isFinite(limit) && Number.isFinite(current) && limit > 0 && limit < total) {
         total = limit;
         used = current;
+        free = Math.max(0, total - used);
     }
 
-    const free = Math.max(0, total - used);
     return {
         total,
         used,
@@ -227,25 +328,29 @@ function readProcNetDev() {
     return totals;
 }
 
-let lastNet = null;
+function captureNetSnapshot() {
+    const sys = readProcNetDev();
+    if (sys) return { ...sys, time: Date.now(), source: 'system' };
+    return {
+        rxBytes: appCounters.bytesIn,
+        txBytes: appCounters.bytesOut,
+        rxPackets: appCounters.requests,
+        txPackets: appCounters.requests,
+        time: Date.now(),
+        source: 'application',
+    };
+}
+
+let lastNet = captureNetSnapshot();
 
 function getNetwork() {
-    const sys = readProcNetDev();
-    const source = sys ? 'system' : 'application';
-    const snapshot = sys
-        ? { ...sys, time: Date.now() }
-        : {
-              rxBytes: appCounters.bytesIn,
-              txBytes: appCounters.bytesOut,
-              rxPackets: appCounters.requests,
-              txPackets: appCounters.requests,
-              time: Date.now(),
-          };
+    const snapshot = captureNetSnapshot();
+    const { source } = snapshot;
 
     let rates = { downloadBps: 0, uploadBps: 0, packetsPerSec: 0 };
     if (lastNet && lastNet.source === source) {
         const dt = (snapshot.time - lastNet.time) / 1000;
-        if (dt > 0) {
+        if (dt > 0.05) {
             rates = {
                 downloadBps: Math.max(0, (snapshot.rxBytes - lastNet.rxBytes) / dt),
                 uploadBps: Math.max(0, (snapshot.txBytes - lastNet.txBytes) / dt),
@@ -253,7 +358,7 @@ function getNetwork() {
             };
         }
     }
-    lastNet = { ...snapshot, source };
+    lastNet = snapshot;
 
     return {
         source,
@@ -285,15 +390,22 @@ function getFanSpeed() {
 }
 
 // --------------------------------------------------------------------------
-// Route handler: GET /api/metrics
+// Route handlers: POST /api/heartbeat & GET /api/metrics
 // --------------------------------------------------------------------------
+function heartbeatHandler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(204).end();
+}
+
 async function metricsHandler(req, res) {
     try {
-        const cpuUsage = await getCpuUsage();
-        const cores = os.cpus().length || 1;
+        const effectiveCores = getEffectiveCores();
+        const cpuUsage = await getCpuUsage(effectiveCores);
         const loadAvg = os.loadavg()[0];
-        // os.loadavg() is always 0 on Windows - fall back to instantaneous CPU usage.
-        const loadPercent = loadAvg > 0 ? Math.min(100, (loadAvg / cores) * 100) : cpuUsage;
+        // Combine 1m load average (normalized by container CPU quota) with real-time CPU usage
+        // so cold-started serverless containers and Windows hosts report accurate live load.
+        const loadFromAvg = loadAvg > 0 ? Math.min(100, (loadAvg / effectiveCores) * 100) : 0;
+        const loadPercent = Math.max(loadFromAvg, cpuUsage);
 
         const now = Date.now();
         let activeClients = 0;
@@ -307,13 +419,14 @@ async function metricsHandler(req, res) {
             host: {
                 platform: os.platform(),
                 arch: os.arch(),
-                cores,
+                cores: os.cpus().length || 1,
+                effectiveCores: Number(effectiveCores.toFixed(2)),
                 uptime: os.uptime(),
                 processUptime: process.uptime(),
             },
             cpu: {
-                usage: Number(cpuUsage.toFixed(1)),
-                load: Number(loadPercent.toFixed(1)),
+                usage: Number(cpuUsage.toFixed(2)),
+                load: Number(loadPercent.toFixed(2)),
                 temperature: getTemperature(),
                 fanRpm: getFanSpeed(),
             },
@@ -332,5 +445,6 @@ async function metricsHandler(req, res) {
 module.exports = {
     trafficMiddleware,
     firewallMiddleware,
+    heartbeatHandler,
     metricsHandler,
 };

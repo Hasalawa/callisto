@@ -2,7 +2,7 @@ const path = require('path');
 const express = require('express');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
-const { trafficMiddleware, firewallMiddleware, metricsHandler } = require('./metrics');
+const { trafficMiddleware, firewallMiddleware, heartbeatHandler, metricsHandler } = require('./metrics');
 
 // Look for .env in current directory and parent directory for flexible runtime environments
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
@@ -14,7 +14,8 @@ app.use(trafficMiddleware);
 app.use(firewallMiddleware);
 app.use(express.json());
 
-// Real-time host server telemetry for the Platform (Command Center) page
+// Real-time host server telemetry & visitor presence for the Platform (Command Center) page
+app.post('/api/heartbeat', heartbeatHandler);
 app.get('/api/metrics', metricsHandler);
 
 /**
