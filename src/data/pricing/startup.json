@@ -1,0 +1,22 @@
+{
+  "id": "startup",
+  "title": "Startup",
+  "name": "Startup",
+  "badge": null,
+  "recommended": false,
+  "currency": "$",
+  "price": "1,500",
+  "billingUnit": null,
+  "description": "Perfect for deploying foundational digital assets and establishing market presence.",
+  "features": [
+    "Single Page Application",
+    "Basic SEO Setup",
+    "1 Month Technical Support",
+    "Mobile Responsive Design"
+  ],
+  "cta": {
+    "label": "INITIALIZE PLAN",
+    "target": "Startup",
+    "action": "selectPlan"
+  }
+}

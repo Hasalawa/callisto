@@ -1,0 +1,23 @@
+{
+  "id": "business",
+  "title": "Business",
+  "name": "Business",
+  "badge": "Recommended",
+  "recommended": true,
+  "currency": "$",
+  "price": "3,500",
+  "billingUnit": null,
+  "description": "Advanced architectures for scaling operations with robust security protocols.",
+  "features": [
+    "Multi-page Web App / Portal",
+    "Custom CMS Integration",
+    "Advanced Data Security",
+    "3 Months Priority Support",
+    "Third-party API Integration"
+  ],
+  "cta": {
+    "label": "DEPLOY NOW",
+    "target": "Business",
+    "action": "selectPlan"
+  }
+}
