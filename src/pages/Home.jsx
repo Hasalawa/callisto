@@ -18,6 +18,7 @@ import sahanImg from '../assets/team/sahan.jpg';
 import thusharaImg from '../assets/team/thushara.jpg';
 import prasannaImg from '../assets/team/prasanna.jpg';
 import krishanImg from '../assets/team/krishan.jpg';
+import { pricingPlans } from '../data/pricing';
 
 const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -334,85 +335,95 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                     </RevealOnScroll>
 
                     <div className="grid lg:grid-cols-3 gap-8 items-center">
+                        {pricingPlans.map((plan, index) => {
+                            const isRecommended = Boolean(plan.recommended);
+                            const animationDelays = [0.1, 0.2, 0.3];
+                            const delay = animationDelays[index] ?? (index + 1) * 0.1;
 
-                        {/* --- STARTUP PLAN --- */}
-                        <RevealOnScroll delay={0.1}>
-                            <div className="bg-[#0a0a0a]/60 backdrop-blur-2xl border border-white/10 rounded-[2rem] p-10 transition-all duration-500 hover:border-red-500/40 hover:shadow-[0_10px_40px_rgba(220,38,38,0.15)] group hover:-translate-y-2 relative overflow-hidden h-full flex flex-col">
-                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:via-red-500/50 transition-all duration-500"></div>
-                                <h3 className="text-xl font-bold text-white mb-2">Startup</h3>
-                                <div className="flex items-baseline gap-1 mb-6">
-                                    <span className="text-gray-500 font-mono">$</span>
-                                    <span className="text-5xl font-black text-white tracking-tighter">1,500</span>
-                                </div>
-                                <p className="text-sm text-gray-400 mb-8 pb-8 border-b border-white/10">Perfect for deploying foundational digital assets and establishing market presence.</p>
-                                <ul className="space-y-5 mb-10 flex-grow">
-                                    {["Single Page Application", "Basic SEO Setup", "1 Month Technical Support", "Mobile Responsive Design"].map((feature, idx) => (
-                                        <li key={idx} className="flex items-center text-sm text-gray-300">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-red-500/80 mr-4 shadow-[0_0_8px_rgba(220,38,38,0.8)]"></span>
-                                            {feature}
-                                        </li>
-                                    ))}
-                                </ul>
-                                <button onClick={() => handlePlanSelection('Startup')} className="w-full py-4 rounded-xl border border-white/10 text-white font-bold text-sm tracking-wide hover:bg-white/5 transition-all">
-                                    INITIALIZE PLAN
-                                </button>
-                            </div>
-                        </RevealOnScroll>
+                            return (
+                                <RevealOnScroll key={plan.id} delay={delay}>
+                                    <div
+                                        className={
+                                            isRecommended
+                                                ? "bg-gradient-to-b from-[#1a0505] to-[#0a0a0a] backdrop-blur-2xl border border-red-500/50 rounded-[2rem] p-10 transition-all duration-500 shadow-[0_0_30px_rgba(220,38,38,0.1)] group hover:-translate-y-4 hover:shadow-[0_20px_50px_rgba(220,38,38,0.25)] relative overflow-hidden h-full flex flex-col lg:scale-105 z-10"
+                                                : "bg-[#0a0a0a]/60 backdrop-blur-2xl border border-white/10 rounded-[2rem] p-10 transition-all duration-500 hover:border-red-500/40 hover:shadow-[0_10px_40px_rgba(220,38,38,0.15)] group hover:-translate-y-2 relative overflow-hidden h-full flex flex-col"
+                                        }
+                                    >
+                                        {isRecommended ? (
+                                            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
+                                        ) : (
+                                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:via-red-500/50 transition-all duration-500"></div>
+                                        )}
 
-                        {/* --- BUSINESS PLAN (RECOMMENDED) --- */}
-                        <RevealOnScroll delay={0.2}>
-                            <div className="bg-gradient-to-b from-[#1a0505] to-[#0a0a0a] backdrop-blur-2xl border border-red-500/50 rounded-[2rem] p-10 transition-all duration-500 shadow-[0_0_30px_rgba(220,38,38,0.1)] group hover:-translate-y-4 hover:shadow-[0_20px_50px_rgba(220,38,38,0.25)] relative overflow-hidden h-full flex flex-col lg:scale-105 z-10">
-                                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
+                                        {plan.badge && (
+                                            <div className="absolute top-5 right-5 bg-gradient-to-r from-red-600 to-red-500 border border-red-400/80 px-4 py-1.5 rounded-full shadow-[0_0_20px_rgba(220,38,38,0.8)] z-20">
+                                                <span className="text-[10px] sm:text-xs font-black text-white tracking-widest uppercase drop-shadow-md">{plan.badge}</span>
+                                            </div>
+                                        )}
 
-                                {/* --- UPDATED RECOMMENDED BADGE --- */}
-                                <div className="absolute top-5 right-5 bg-gradient-to-r from-red-600 to-red-500 border border-red-400/80 px-4 py-1.5 rounded-full shadow-[0_0_20px_rgba(220,38,38,0.8)] z-20">
-                                    <span className="text-[10px] sm:text-xs font-black text-white tracking-widest uppercase drop-shadow-md">Recommended</span>
-                                </div>
-
-                                <h3 className="text-xl font-bold text-white mb-2 mt-2">Business</h3>
-                                <div className="flex items-baseline gap-1 mb-6">
-                                    <span className="text-gray-500 font-mono">$</span>
-                                    <span className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 tracking-tighter">3,500</span>
-                                </div>
-                                <p className="text-sm text-gray-400 mb-8 pb-8 border-b border-red-500/20">Advanced architectures for scaling operations with robust security protocols.</p>
-                                <ul className="space-y-5 mb-10 flex-grow">
-                                    {["Multi-page Web App / Portal", "Custom CMS Integration", "Advanced Data Security", "3 Months Priority Support", "Third-party API Integration"].map((feature, idx) => (
-                                        <li key={idx} className="flex items-center text-sm text-white font-medium">
-                                            <span className="w-2 h-2 rounded-full bg-red-500 mr-4 shadow-[0_0_12px_rgba(220,38,38,1)]"></span>
-                                            {feature}
-                                        </li>
-                                    ))}
-                                </ul>
-                                <button onClick={() => handlePlanSelection('Business')} className="w-full py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-800 text-white font-black text-sm tracking-widest shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_40px_rgba(220,38,38,0.6)] transition-all overflow-hidden relative group/btn">
-                                    <span className="relative z-10">DEPLOY NOW</span>
-                                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full ease-in-out"></div>
-                                </button>
-                            </div>
-                        </RevealOnScroll>
-
-                        {/* --- ENTERPRISE PLAN --- */}
-                        <RevealOnScroll delay={0.3}>
-                            <div className="bg-[#0a0a0a]/60 backdrop-blur-2xl border border-white/10 rounded-[2rem] p-10 transition-all duration-500 hover:border-red-500/40 hover:shadow-[0_10px_40px_rgba(220,38,38,0.15)] group hover:-translate-y-2 relative overflow-hidden h-full flex flex-col">
-                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:via-red-500/50 transition-all duration-500"></div>
-                                <h3 className="text-xl font-bold text-white mb-2">Enterprise</h3>
-                                <div className="flex items-baseline gap-1 mb-6">
-                                    <span className="text-5xl font-black text-white tracking-tighter">Custom</span>
-                                </div>
-                                <p className="text-sm text-gray-400 mb-8 pb-8 border-b border-white/10">Military-grade digital infrastructures engineered for massive scale and complexity.</p>
-                                <ul className="space-y-5 mb-10 flex-grow">
-                                    {["Full Custom SaaS Platform", "AI & Machine Learning Engine", "Complex Cloud Architecture", "24/7 Dedicated Engineering Team", "Pen-tested Security Audits"].map((feature, idx) => (
-                                        <li key={idx} className="flex items-center text-sm text-gray-300">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-red-500/80 mr-4 shadow-[0_0_8px_rgba(220,38,38,0.8)]"></span>
-                                            {feature}
-                                        </li>
-                                    ))}
-                                </ul>
-                                <button onClick={() => handlePlanSelection('Enterprise')} className="w-full py-4 rounded-xl border border-white/10 text-white font-bold text-sm tracking-wide hover:bg-white/5 transition-all">
-                                    REQUEST BRIEFING
-                                </button>
-                            </div>
-                        </RevealOnScroll>
-
+                                        <h3 className={`text-xl font-bold text-white mb-2 ${plan.badge ? 'mt-2' : ''}`}>{plan.title}</h3>
+                                        <div className="flex items-baseline gap-1 mb-6">
+                                            {plan.currency && (
+                                                <span className="text-gray-500 font-mono">{plan.currency}</span>
+                                            )}
+                                            <span
+                                                className={
+                                                    isRecommended
+                                                        ? "text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 tracking-tighter"
+                                                        : "text-5xl font-black text-white tracking-tighter"
+                                                }
+                                            >
+                                                {plan.price}
+                                            </span>
+                                            {plan.billingUnit && (
+                                                <span className="text-gray-500 font-mono text-sm">{plan.billingUnit}</span>
+                                            )}
+                                        </div>
+                                        <p className={`text-sm text-gray-400 mb-8 pb-8 border-b ${isRecommended ? 'border-red-500/20' : 'border-white/10'}`}>
+                                            {plan.description}
+                                        </p>
+                                        <ul className="space-y-5 mb-10 flex-grow">
+                                            {(plan.features || []).map((feature, idx) => (
+                                                <li
+                                                    key={idx}
+                                                    className={
+                                                        isRecommended
+                                                            ? "flex items-center text-sm text-white font-medium"
+                                                            : "flex items-center text-sm text-gray-300"
+                                                    }
+                                                >
+                                                    <span
+                                                        className={
+                                                            isRecommended
+                                                                ? "w-2 h-2 rounded-full bg-red-500 mr-4 shadow-[0_0_12px_rgba(220,38,38,1)]"
+                                                                : "w-1.5 h-1.5 rounded-full bg-red-500/80 mr-4 shadow-[0_0_8px_rgba(220,38,38,0.8)]"
+                                                        }
+                                                    ></span>
+                                                    {feature}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <button
+                                            onClick={() => handlePlanSelection(plan.cta?.target || plan.title)}
+                                            className={
+                                                isRecommended
+                                                    ? "w-full py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-800 text-white font-black text-sm tracking-widest shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_40px_rgba(220,38,38,0.6)] transition-all overflow-hidden relative group/btn"
+                                                    : "w-full py-4 rounded-xl border border-white/10 text-white font-bold text-sm tracking-wide hover:bg-white/5 transition-all"
+                                            }
+                                        >
+                                            {isRecommended ? (
+                                                <>
+                                                    <span className="relative z-10">{plan.cta?.label}</span>
+                                                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full ease-in-out"></div>
+                                                </>
+                                            ) : (
+                                                plan.cta?.label
+                                            )}
+                                        </button>
+                                    </div>
+                                </RevealOnScroll>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
