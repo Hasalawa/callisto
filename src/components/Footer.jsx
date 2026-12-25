@@ -1,8 +1,95 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Facebook, Youtube, Instagram, Linkedin, Mail, Phone, MapPin, ArrowRight, Globe, ShieldCheck } from 'lucide-react';
+import { validateNewsletterEmail } from '../utils/emailValidation';
 
 const Footer = () => {
+    const [email, setEmail] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [feedback, setFeedback] = useState({ type: '', message: '' });
+    const feedbackTimerRef = useRef(null);
+    const isMountedRef = useRef(true);
+
+    const clearFeedbackTimer = () => {
+        if (feedbackTimerRef.current) {
+            clearTimeout(feedbackTimerRef.current);
+            feedbackTimerRef.current = null;
+        }
+    };
+
+    const showFeedback = (type, message, autoHideMs = 0) => {
+        clearFeedbackTimer();
+        setFeedback({ type, message });
+        if (autoHideMs > 0) {
+            feedbackTimerRef.current = setTimeout(() => {
+                if (isMountedRef.current) {
+                    setFeedback({ type: '', message: '' });
+                }
+                feedbackTimerRef.current = null;
+            }, autoHideMs);
+        }
+    };
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+            clearFeedbackTimer();
+        };
+    }, []);
+
+    const handleSubscribe = async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        const validation = validateNewsletterEmail(email);
+        if (!validation.valid) {
+            showFeedback('error', validation.message);
+            return;
+        }
+
+        setIsSubmitting(true);
+        clearFeedbackTimer();
+        setFeedback({ type: '', message: '' });
+
+        try {
+            const response = await fetch('/api/newsletter/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: validation.email }),
+            });
+
+            const data = await response.json().catch(() => null);
+            if (!isMountedRef.current) return;
+
+            if (response.status === 201 || response.ok) {
+                setEmail('');
+                showFeedback(
+                    'success',
+                    data?.message || 'Successfully subscribed to the newsletter!',
+                    4000
+                );
+            } else if (response.status === 409) {
+                showFeedback(
+                    'info',
+                    data?.message || 'This email is already subscribed.',
+                    4000
+                );
+            } else {
+                showFeedback(
+                    'error',
+                    data?.message || 'Unable to subscribe right now. Please try again.'
+                );
+            }
+        } catch {
+            if (!isMountedRef.current) return;
+            showFeedback('error', 'Network error. Please try again later.');
+        } finally {
+            if (isMountedRef.current) {
+                setIsSubmitting(false);
+            }
+        }
+    };
     const containerVariants = {
         hidden: { opacity: 0, y: 50 },
         visible: {
@@ -172,19 +259,38 @@ const Footer = () => {
                         {/* Newsletter Input */}
                         <div>
                             <p className="text-xs text-gray-500 mb-2 uppercase tracking-wider">Subscribe to Newsletter</p>
-                            <div className="relative group">
+                            <form onSubmit={handleSubscribe} noValidate className="relative group">
                                 <input
                                     type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
                                     placeholder="Enter your email address..."
+                                    aria-label="Newsletter email address"
                                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-4 pr-10 py-4 text-sm text-white focus:outline-none focus:border-red-600/50 transition-colors focus:ring-1 focus:ring-red-600/20 placeholder:text-gray-700"
                                 />
                                 <motion.button
-                                    whileTap={{ scale: 0.9 }}
-                                    className="absolute right-2 top-2 bottom-2 px-3 bg-red-600 rounded-lg text-white hover:bg-red-700 transition-colors shadow-lg shadow-red-600/20"
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    aria-label="Subscribe to newsletter"
+                                    whileTap={isSubmitting ? undefined : { scale: 0.9 }}
+                                    className="absolute right-2 top-2 bottom-2 px-3 bg-red-600 rounded-lg text-white hover:bg-red-700 transition-colors shadow-lg shadow-red-600/20 disabled:opacity-60 disabled:cursor-not-allowed"
                                 >
                                     <ArrowRight size={16} />
                                 </motion.button>
-                            </div>
+                            </form>
+                            {feedback.message && (
+                                <p
+                                    role={feedback.type === 'error' ? 'alert' : 'status'}
+                                    className={`mt-2 text-xs leading-relaxed ${feedback.type === 'success'
+                                        ? 'text-emerald-400'
+                                        : feedback.type === 'info'
+                                            ? 'text-amber-400'
+                                            : 'text-red-400'
+                                        }`}
+                                >
+                                    {feedback.message}
+                                </p>
+                            )}
                         </div>
                     </motion.div>
                 </motion.div>
