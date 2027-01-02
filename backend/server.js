@@ -2,9 +2,9 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
-// Load .env from backend/ and project root before importing modules that read env vars
-require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+// Load .env from project root first, with fallback to backend/.env for flexible runtime environments
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
 const {
     trafficMiddleware,
@@ -14,6 +14,7 @@ const {
 } = require('./middleware/telemetry');
 const {
     ensureNewsletterTable,
+    ensureInquiriesTable,
     isSupabaseConfigured,
     logSupabaseStartupWarnings,
 } = require('./config/supabase');
@@ -49,5 +50,6 @@ if (require.main === module) {
         console.log('===============================================');
         logSupabaseStartupWarnings();
         await ensureNewsletterTable();
+        await ensureInquiriesTable();
     });
 }

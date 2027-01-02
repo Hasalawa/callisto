@@ -5,31 +5,44 @@ import { SpotlightCard } from './Shared';
 
 // --- 1. CYBER SERVICE CARD ---
 export const CyberServiceCard = ({ icon: Icon, title, desc, index }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { margin: "-20% 0px -20% 0px", once: false });
+  const stepNumber = String(index + 1).padStart(2, '0');
 
   return (
-    <div ref={ref} className={`group relative h-full bg-neutral-900 border overflow-hidden transition-all duration-500 rounded-none md:rounded-tr-[3rem] md:rounded-bl-[3rem] ${isInView ? 'border-red-600/50' : 'border-white/10'} md:border-white/10 md:hover:border-red-600/50`}>
-      <div className={`absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] transition-opacity duration-500 ${isInView ? 'opacity-100' : 'opacity-0'} md:opacity-0 md:group-hover:opacity-100`}></div>
-      <div className={`absolute inset-0 bg-gradient-to-b from-red-900/0 transition-all duration-500 ${isInView ? 'via-red-900/5 to-red-900/10' : 'via-red-900/0 to-red-900/0'} md:via-red-900/0 md:to-red-900/0 md:group-hover:via-red-900/5 md:group-hover:to-red-900/10`}></div>
-      <div className={`absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 transition-colors duration-500 ${isInView ? 'border-red-600' : 'border-white/10'} md:border-white/10 md:group-hover:border-red-600`}></div>
-      <div className={`absolute bottom-0 right-0 w-8 h-8 border-r-2 border-b-2 transition-colors duration-500 ${isInView ? 'border-red-600' : 'border-white/10'} md:border-white/10 md:group-hover:border-red-600`}></div>
+    <div className="group relative h-full p-[1px] rounded-2xl bg-gradient-to-b from-white/15 via-white/[0.06] to-white/[0.02] hover:from-red-500/60 hover:via-orange-500/25 hover:to-white/5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] hover:shadow-[0_24px_65px_rgba(220,38,38,0.18)] transition-all duration-300 hover:-translate-y-1.5">
+      <div className="relative h-full rounded-[calc(1rem-1px)] p-7 sm:p-8 bg-gradient-to-b from-[#0f0f13]/95 via-[#0a0a0d]/96 to-[#060608]/98 backdrop-blur-2xl flex flex-col overflow-hidden">
+        {/* Top gradient hairline accent */}
+        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 group-hover:via-red-500/85 to-transparent transition-all duration-500" />
+        {/* Subtle hover engineering grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:20px_20px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        {/* Soft ambient corner glow on hover */}
+        <div className="absolute -top-16 -right-16 w-44 h-44 bg-gradient-to-br from-red-600/20 to-orange-500/12 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-      <div className="relative p-8 z-10 flex flex-col h-full">
-        <div className="flex justify-between items-start mb-8">
-          <div className={`w-14 h-14 border flex items-center justify-center transition-all duration-500 shadow-lg ${isInView ? 'bg-red-600 text-white border-red-500 shadow-red-600/20' : 'bg-white/5 border-white/10 text-red-600'} md:bg-white/5 md:text-red-600 md:border-white/10 md:group-hover:bg-red-600 md:group-hover:text-white md:group-hover:border-red-500 md:group-hover:shadow-red-600/20`}>
-            <Icon size={28} strokeWidth={1.5} />
+        {/* Header Row: Icon Badge + Service Index */}
+        <div className="relative z-10 flex items-center justify-between gap-3 mb-6">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600/15 to-orange-500/10 border border-red-500/25 flex items-center justify-center text-red-500 group-hover:from-red-600 group-hover:to-orange-600 group-hover:text-white group-hover:border-red-400/50 group-hover:shadow-[0_0_24px_rgba(220,38,38,0.55)] transition-all duration-300">
+            <Icon size={22} strokeWidth={1.75} />
           </div>
-          <span className={`font-mono text-xs transition-colors ${isInView ? 'text-red-500/50' : 'text-gray-700'} md:text-gray-700 md:group-hover:text-red-500/50`}>SYS_0{index + 1}</span>
+          <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-gray-500 group-hover:text-red-400 bg-white/[0.03] border border-white/[0.08] group-hover:border-red-500/35 px-3 py-1 rounded-full transition-colors">
+            SYS_{stepNumber}
+          </span>
         </div>
-        <h3 className={`text-2xl font-bold text-white mb-4 transition-transform duration-300 flex items-center gap-2 ${isInView ? 'translate-x-2' : 'translate-x-0'} md:translate-x-0 md:group-hover:translate-x-2`}>{title}</h3>
-        <p className={`text-gray-400 text-sm leading-relaxed mb-6 flex-1 border-l-2 pl-4 transition-colors ${isInView ? 'border-red-600/30' : 'border-white/5'} md:border-white/5 md:group-hover:border-red-600/30`}>{desc}</p>
-        <div className="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
-          <div className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${isInView ? 'text-white' : 'text-gray-500'} md:text-gray-500 md:group-hover:text-white`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${isInView ? 'bg-red-500 animate-ping' : 'bg-gray-600'} md:bg-gray-600 md:group-hover:bg-red-500 md:group-hover:animate-ping`}></span>
-            Online
+
+        {/* Title & High-Contrast Description */}
+        <h3 className="relative z-10 text-xl sm:text-[1.35rem] font-black tracking-tight text-white group-hover:text-red-50 transition-colors mb-3 leading-snug">
+          {title}
+        </h3>
+        <p className="relative z-10 text-sm sm:text-[15px] text-[#A1A1AA] group-hover:text-[#D1D5DB] leading-relaxed mb-7 flex-1 transition-colors">
+          {desc}
+        </p>
+
+        {/* Bottom Interactive Cue */}
+        <div className="relative z-10 flex items-center justify-between border-t border-white/[0.07] group-hover:border-red-500/25 pt-4 mt-auto transition-colors">
+          <span className="text-xs font-mono uppercase tracking-[0.16em] text-gray-400 group-hover:text-red-400 font-semibold transition-colors">
+            Explore Architecture
+          </span>
+          <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 group-hover:bg-gradient-to-br group-hover:from-red-600 group-hover:to-orange-600 group-hover:border-red-400/50 text-gray-400 group-hover:text-white flex items-center justify-center group-hover:shadow-[0_0_18px_rgba(220,38,38,0.45)] transition-all duration-300">
+            <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
-          <ArrowUpRight size={16} className={`transition-colors transform duration-300 ${isInView ? 'text-red-500 rotate-45' : 'text-gray-600'} md:text-gray-600 md:rotate-0 md:group-hover:text-red-500 md:group-hover:rotate-45`} />
         </div>
       </div>
     </div>
@@ -40,9 +53,6 @@ export const CyberServiceCard = ({ icon: Icon, title, desc, index }) => {
 export const ThreeDCarousel = ({ navigateTo }) => {
   const [active, setActive] = useState(2);
   const [isPaused, setIsPaused] = useState(false); // Controls Auto-play
-
-  // Brand Red Color
-  const themeColor = "#dc2626";
 
   const cards = [
     {
@@ -179,7 +189,7 @@ export const ThreeDCarousel = ({ navigateTo }) => {
           opacity: [0.3, 0.5, 0.3],
         }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute w-[500px] h-[500px] bg-red-600/20 blur-[120px] rounded-full pointer-events-none"
+        className="absolute w-[500px] h-[500px] bg-[radial-gradient(circle_at_center,_rgba(249,115,22,0.18)_0%,_rgba(220,38,38,0.14)_48%,_transparent_75%)] blur-[120px] rounded-full pointer-events-none"
       />
 
       <div className="relative w-full max-w-7xl h-full flex items-center justify-center mb-12">
@@ -206,15 +216,22 @@ export const ThreeDCarousel = ({ navigateTo }) => {
               onMouseEnter={() => isActive && setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
 
-              className="absolute w-[300px] md:w-[380px] h-[400px] bg-neutral-900 rounded-3xl overflow-hidden flex flex-col group border border-white/5"
+              className={`absolute w-[300px] md:w-[380px] h-[400px] bg-[#0a0a0d] rounded-3xl overflow-hidden flex flex-col group border transition-[border-color,box-shadow] duration-300 ${isActive
+                  ? 'border-red-500/45 hover:border-orange-500/65 shadow-[0_22px_60px_rgba(220,38,38,0.20),0_0_24px_rgba(249,115,22,0.12)] hover:shadow-[0_28px_75px_rgba(220,38,38,0.28),0_0_32px_rgba(249,115,22,0.22)]'
+                  : 'border-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.65)]'
+                }`}
               style={{
                 transformStyle: 'preserve-3d',
-                boxShadow: isActive
-                  ? `0 20px 50px -10px ${themeColor}60, 0 0 20px -5px ${themeColor}`
-                  : '0 10px 30px -10px black',
-                border: `1px solid ${isActive ? themeColor : 'rgba(255,255,255,0.05)'}`
               }}
             >
+              {/* Top subtle gradient hairline matching upgraded dark-glass cards */}
+              <div
+                className={`absolute top-0 left-0 right-0 h-[1px] z-30 pointer-events-none transition-opacity duration-500 ${isActive
+                    ? 'bg-gradient-to-r from-transparent via-orange-400/75 to-transparent opacity-80 group-hover:opacity-100'
+                    : 'bg-gradient-to-r from-transparent via-white/15 to-transparent opacity-60'
+                  }`}
+              />
+
               {/* Background Image: Grayscale when inactive, Color when active */}
               <div className="absolute inset-0 z-0 overflow-hidden">
                 <img
@@ -222,13 +239,15 @@ export const ThreeDCarousel = ({ navigateTo }) => {
                   alt={card.title}
                   className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-110 ${isActive ? 'grayscale-0' : 'grayscale'}`}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/90 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#0a0a0d]/88 to-black/25"></div>
+                {/* Soft inner ambient glow on hover */}
+                <div className="absolute -top-20 -right-20 w-52 h-52 bg-[radial-gradient(circle_at_center,_rgba(249,115,22,0.22)_0%,_rgba(220,38,38,0.12)_50%,_transparent_75%)] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               </div>
 
               {/* PROGRESS BAR */}
               {isActive && !isPaused && (
                 <motion.div
-                  className="absolute bottom-0 left-0 h-[3px] bg-red-500 z-50 shadow-[0_0_10px_#dc2626]"
+                  className="absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-red-600 via-orange-500 to-red-500 z-50 shadow-[0_0_12px_rgba(249,115,22,0.75)]"
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
                   transition={{ duration: 4, ease: "linear" }}
@@ -242,28 +261,18 @@ export const ThreeDCarousel = ({ navigateTo }) => {
                 {/* Top Badge Row */}
                 <div className="flex justify-between items-start mb-2">
                   {/* ICON BADGE */}
-                  <div
-                    className="w-10 h-10 backdrop-blur-xl rounded-lg flex items-center justify-center z-20 shadow-lg border border-white/10"
-                    style={{ backgroundColor: `${themeColor}40` }}
-                  >
+                  <div className="w-10 h-10 backdrop-blur-xl rounded-lg flex items-center justify-center z-20 bg-[radial-gradient(circle_at_center,_rgba(249,115,22,0.32)_0%,_rgba(220,38,38,0.22)_60%,_rgba(127,29,29,0.26)_100%)] border border-orange-500/35 group-hover:border-orange-400/60 shadow-[0_0_18px_rgba(239,68,68,0.24)] group-hover:shadow-[0_0_24px_rgba(249,115,22,0.45)] transition-all duration-300">
                     <CardIcon size={20} className="text-white drop-shadow-md" />
                   </div>
 
-                  {/* RESTORED: PREVIOUS CATEGORY BADGE DESIGN & ANIMATION */}
-                  <div
-                    className="px-3 py-1 rounded-md shadow-lg z-20 backdrop-blur-md"
-                    style={{
-                      backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                      border: `1px solid ${themeColor}`,
-                      boxShadow: `0 0 10px ${themeColor}40`
-                    }}
-                  >
-                    {/* Animated Text: Color Pulse */}
+                  {/* CATEGORY BADGE */}
+                  <div className="px-3 py-1 rounded-md z-20 backdrop-blur-md bg-[#09090c]/80 border border-red-500/45 group-hover:border-orange-400/60 shadow-[0_0_14px_rgba(239,68,68,0.18)] transition-colors duration-300">
+                    {/* Animated Text: Warm Orange-Red Color Pulse */}
                     <motion.span
                       className="text-[10px] font-mono font-bold uppercase tracking-wider block"
                       animate={isActive ? {
-                        color: ["#dc2626", "#ff9999", "#dc2626"], // Red -> Light Red -> Red
-                      } : { color: themeColor }}
+                        color: ["#fb923c", "#f87171", "#fb923c"],
+                      } : { color: "#f87171" }}
                       transition={{
                         duration: 2,
                         repeat: Infinity,
@@ -293,7 +302,7 @@ export const ThreeDCarousel = ({ navigateTo }) => {
                     transition={{ delay: 0.2, duration: 0.4 }}
                   >
                     {card.tech.map((tech, i) => (
-                      <span key={i} className="text-[10px] px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-gray-300 font-mono hover:bg-white/10 transition-colors">
+                      <span key={i} className="text-[10px] px-2.5 py-1 bg-white/[0.04] border border-white/10 rounded-md text-gray-200 font-mono hover:bg-red-500/15 hover:border-orange-500/40 hover:text-white transition-colors">
                         {tech}
                       </span>
                     ))}
@@ -301,16 +310,16 @@ export const ThreeDCarousel = ({ navigateTo }) => {
 
                   {/* Animate Description */}
                   <motion.p
-                    className="text-gray-400 text-sm leading-relaxed mb-6 line-clamp-2"
+                    className="text-[#D1D5DB] text-sm leading-relaxed mb-6 line-clamp-2"
                     animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                     transition={{ delay: 0.3, duration: 0.4 }}
                   >
                     {card.desc}
                   </motion.p>
 
-                  {/* Animate Button */}
+                  {/* Animate Action Button matching Project Pricing DEPLOY NOW gradient */}
                   <motion.button onClick={() => navigateTo(`project-${card.project_id}`)}
-                    className="group/btn relative w-full py-3 bg-red-600 text-white text-xs font-bold rounded-xl overflow-hidden shadow-lg shadow-red-600/20 hover:shadow-red-600/50 transition-all duration-300"
+                    className="group/btn relative w-full py-3 bg-gradient-to-r from-red-600 via-red-600 to-orange-600 hover:from-red-500 hover:via-red-600 hover:to-orange-500 text-white text-xs font-bold rounded-xl overflow-hidden shadow-[0_10px_35px_rgba(220,38,38,0.4)] hover:shadow-[0_16px_45px_rgba(220,38,38,0.6)] ring-1 ring-red-400/35 transition-all duration-300 active:scale-[0.98]"
                     animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                     transition={{ delay: 0.4, duration: 0.4 }}
                   >
@@ -318,7 +327,7 @@ export const ThreeDCarousel = ({ navigateTo }) => {
                       EXPLORE PROJECT
                       <ArrowUpRight size={16} className="transition-transform duration-300 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1" />
                     </span>
-                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full ease-in-out"></div>
+                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full ease-in-out pointer-events-none"></div>
                   </motion.button>
                 </div>
               </div>
@@ -327,17 +336,27 @@ export const ThreeDCarousel = ({ navigateTo }) => {
         })}
       </div>
 
-      {/* Navigation Buttons */}
+      {/* Navigation Buttons with Matching Radial Hover Glow */}
       <div
         className="absolute bottom-12 flex gap-6 z-30"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        <button onClick={handlePrev} className="group p-4 rounded-full bg-black/40 border border-white/10 text-white hover:bg-red-600 hover:border-red-500 backdrop-blur-md transition-all active:scale-95 shadow-2xl">
-          <ChevronLeft size={24} className="group-hover:-translate-x-0.5 transition-transform" />
+        <button
+          onClick={handlePrev}
+          aria-label="Previous project"
+          className="group relative overflow-hidden p-4 rounded-full bg-[#0a0a0d]/80 border border-white/15 hover:border-orange-400/70 text-gray-200 hover:text-white backdrop-blur-xl transition-all duration-300 active:scale-95 shadow-[0_12px_30px_rgba(0,0,0,0.6)] hover:shadow-[0_0_28px_rgba(239,68,68,0.5)]"
+        >
+          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,_#f97316_0%,_#ef4444_55%,_#b91c1c_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          <ChevronLeft size={24} className="relative z-10 group-hover:-translate-x-0.5 transition-transform" />
         </button>
-        <button onClick={handleNext} className="group p-4 rounded-full bg-black/40 border border-white/10 text-white hover:bg-red-600 hover:border-red-500 backdrop-blur-md transition-all active:scale-95 shadow-2xl">
-          <ChevronRight size={24} className="group-hover:translate-x-0.5 transition-transform" />
+        <button
+          onClick={handleNext}
+          aria-label="Next project"
+          className="group relative overflow-hidden p-4 rounded-full bg-[#0a0a0d]/80 border border-white/15 hover:border-orange-400/70 text-gray-200 hover:text-white backdrop-blur-xl transition-all duration-300 active:scale-95 shadow-[0_12px_30px_rgba(0,0,0,0.6)] hover:shadow-[0_0_28px_rgba(239,68,68,0.5)]"
+        >
+          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,_#f97316_0%,_#ef4444_55%,_#b91c1c_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          <ChevronRight size={24} className="relative z-10 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>
     </div>

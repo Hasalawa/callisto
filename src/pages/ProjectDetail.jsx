@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Check, Code, Globe, Monitor, Layers, Cpu, Chev
 import { ParticleBackground } from '../components/Shared';
 import Footer from '../components/Footer';
 import { LoadingScreen } from '../components/PageComponents';
+import { validateNewsletterEmail } from '../utils/emailValidation';
 
 // --- UTILITY: HOLOGRAPHIC GRID & CRT OVERLAY ---
 const HolographicGridOverlay = () => (
@@ -321,18 +322,6 @@ const ProjectDetail = ({ projectId, onBack, navigateTo }) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const validateEmail = (email) => {
-        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!re.test(String(email).toLowerCase())) return false;
-
-        const typoDomains = [
-            'gail.com', 'gamil.com', 'gnail.com', 'gmaill.com', 'gmail.con', 'gmai.com',
-            'yaho.com', 'yahhoo.com', 'yhoo.com',
-            'outlok.com', 'outlook.con', 'hotmal.com'
-        ];
-        return !typoDomains.includes(email.split('@')[1].toLowerCase());
-    };
-
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!formData.name.trim() || !formData.email.trim() || !formData.service.trim() || !formData.message.trim()) {
@@ -340,9 +329,10 @@ const ProjectDetail = ({ projectId, onBack, navigateTo }) => {
             setErrorMessage('Please fill in all required fields.');
             return;
         }
-        if (!validateEmail(formData.email)) {
+        const emailValidation = validateNewsletterEmail(formData.email);
+        if (!emailValidation.valid) {
             setStatus('error');
-            setErrorMessage('Please enter a valid email address.');
+            setErrorMessage(emailValidation.message);
             return;
         }
         setErrorMessage('');
@@ -357,7 +347,17 @@ const ProjectDetail = ({ projectId, onBack, navigateTo }) => {
             const response = await fetch('/api/contact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData)
+                body: JSON.stringify({
+                    ...formData,
+                    email: formData.email.trim().toLowerCase(),
+                    source: 'project_detail',
+                    service_or_project: formData.service,
+                    metadata: {
+                        projectId,
+                        referencedProject: project.title,
+                        projectCategory: project.category,
+                    },
+                })
             });
 
             if (response.ok) {
@@ -368,11 +368,12 @@ const ProjectDetail = ({ projectId, onBack, navigateTo }) => {
                     setShowContactModal(false);
                 }, 3000);
             } else {
-                throw new Error('Failed to send');
+                const errData = await response.json().catch(() => null);
+                throw new Error(errData?.message || 'Failed to send');
             }
-        } catch (error) {
+        } catch (err) {
             setStatus('error');
-            setErrorMessage('Failed to send the message. Please try again later.');
+            setErrorMessage(err?.message && err.message !== 'Failed to send' ? err.message : 'Failed to send the message. Please try again later.');
         }
     };
 

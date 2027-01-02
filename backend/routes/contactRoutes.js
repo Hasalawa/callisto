@@ -1,18 +1,17 @@
 const express = require('express');
-const { sendContactInquiry } = require('../services/contactService');
+const { InquiryService } = require('../services/inquiryService');
 
 const router = express.Router();
 
 router.post('/', async (req, res) => {
     try {
-        const result = await sendContactInquiry(req.body || {});
-        return res.status(200).json(result);
+        const result = await InquiryService.submitInquiry(req.body || {});
+        return res.status(result.statusCode).json(result.body);
     } catch (error) {
-        console.error('[Callisto Mailer] ❌ Error sending email:', error);
+        console.error('[Callisto Inquiries] ❌ Unexpected route error:', error.message || error);
         return res.status(500).json({
             success: false,
-            message: 'Failed to send email.',
-            error: error.message,
+            message: 'An unexpected error occurred while submitting your inquiry. Please try again later.',
         });
     }
 });
