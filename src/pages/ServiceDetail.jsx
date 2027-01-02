@@ -249,11 +249,10 @@ const FAQItem = ({ index, question, answer }) => {
                     </span>
                 </div>
                 <div
-                    className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
-                        isOpen
+                    className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${isOpen
                             ? 'bg-red-600/20 border-red-500/50 text-red-400 rotate-180'
                             : 'bg-white/5 border-white/10 text-gray-400 group-hover:border-red-500/40 group-hover:text-white'
-                    }`}
+                        }`}
                 >
                     <ChevronDown size={16} />
                 </div>
@@ -410,13 +409,12 @@ const ServiceDetail = ({ serviceId, onBack, navigateTo }) => {
         e.preventDefault();
         if (
             !formData.name.trim() ||
-            !formData.company.trim() ||
             !formData.email.trim() ||
             !formData.service.trim() ||
             !formData.message.trim()
         ) {
             setStatus('error');
-            setErrorMessage('All parameters are required. Please fill in the missing fields.');
+            setErrorMessage('Please fill in all required fields.');
             return;
         }
 
@@ -653,7 +651,7 @@ const ServiceDetail = ({ serviceId, onBack, navigateTo }) => {
                                     </div>
                                     <div className="flex flex-col space-y-2">
                                         <label className="text-xs md:text-sm font-sans font-semibold text-gray-200 tracking-wide flex items-center gap-2">
-                                            <Building2 size={15} className="text-red-500" /> Company / Organization
+                                            <Building2 size={15} className="text-red-500" /> Company / Organization (Optional)
                                         </label>
                                         <input
                                             type="text"
@@ -661,7 +659,7 @@ const ServiceDetail = ({ serviceId, onBack, navigateTo }) => {
                                             value={formData.company}
                                             onChange={handleChange}
                                             className="bg-black/60 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-red-500/70 focus:ring-1 focus:ring-red-500/50 transition-all font-sans text-sm"
-                                            placeholder="e.g. Acme Enterprises"
+                                            placeholder="e.g. Acme Enterprises (Optional)"
                                         />
                                     </div>
                                 </div>
@@ -754,9 +752,8 @@ const ServiceDetail = ({ serviceId, onBack, navigateTo }) => {
                                     <button
                                         type="submit"
                                         disabled={status === 'loading'}
-                                        className={`w-full group relative px-10 py-4 bg-gradient-to-r from-red-600 via-red-700 to-red-800 text-white font-black tracking-widest text-sm rounded-xl overflow-hidden transition-all shadow-[0_0_30px_rgba(220,38,38,0.35)] hover:shadow-[0_0_50px_rgba(220,38,38,0.6)] ring-1 ring-red-500/40 hover:ring-red-400 ${
-                                            status === 'loading' ? 'opacity-75 cursor-wait' : ''
-                                        }`}
+                                        className={`w-full group relative px-10 py-4 bg-gradient-to-r from-red-600 via-red-700 to-red-800 text-white font-black tracking-widest text-sm rounded-xl overflow-hidden transition-all shadow-[0_0_30px_rgba(220,38,38,0.35)] hover:shadow-[0_0_50px_rgba(220,38,38,0.6)] ring-1 ring-red-500/40 hover:ring-red-400 ${status === 'loading' ? 'opacity-75 cursor-wait' : ''
+                                            }`}
                                     >
                                         <span className="relative z-10 flex items-center justify-center gap-3">
                                             {status === 'loading' ? (

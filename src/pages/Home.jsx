@@ -87,10 +87,10 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        // 1. Check for empty fields
-        if (!formData.name || !formData.company || !formData.email || !formData.service || !formData.message) {
+        // 1. Check for required fields (company is optional)
+        if (!formData.name.trim() || !formData.email.trim() || !formData.service.trim() || !formData.message.trim()) {
             setStatus('error');
-            setErrorMessage('All fields are required. Please fill in the missing information.');
+            setErrorMessage('Please fill in all required fields.');
             return;
         }
 
@@ -628,16 +628,16 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                                         />
                                     </div>
 
-                                    {/* Company */}
+                                    {/* Company (Optional) */}
                                     <div className="flex flex-col space-y-2">
-                                        <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Company</label>
+                                        <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Company (Optional)</label>
                                         <input
                                             type="text"
                                             name="company"
                                             value={formData.company}
                                             onChange={handleChange}
                                             className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all"
-                                            placeholder="Company Inc."
+                                            placeholder="Company Inc. (Optional)"
                                         />
                                     </div>
                                 </div>

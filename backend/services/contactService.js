@@ -28,11 +28,11 @@ async function sendDiscordNotification({ name, company, email, service, message,
         return { sent: false, reason: 'NOT_CONFIGURED' };
     }
 
-    const clientName = name && name.trim() ? name.trim() : 'Anonymous Client';
-    const clientCompany = company && company.trim() ? company.trim() : 'Independent / Direct';
-    const clientEmail = email && email.trim() ? email.trim() : 'Not provided';
-    const clientService = service && service.trim() ? service.trim() : 'General Inquiry';
-    const clientMessage = message && message.trim() ? message.trim() : 'No additional message provided.';
+    const clientName = typeof name === 'string' && name.trim() ? name.trim() : 'Anonymous Client';
+    const clientCompany = typeof company === 'string' && company.trim() ? company.trim() : 'Not provided';
+    const clientEmail = typeof email === 'string' && email.trim() ? email.trim() : 'Not provided';
+    const clientService = typeof service === 'string' && service.trim() ? service.trim() : 'General Inquiry';
+    const clientMessage = typeof message === 'string' && message.trim() ? message.trim() : 'No additional message provided.';
     const truncatedMessage = clientMessage.length > 1000 ? clientMessage.slice(0, 997) + '...' : clientMessage;
 
     const discordPayload = {
@@ -107,6 +107,12 @@ async function sendDiscordNotification({ name, company, email, service, message,
 }
 
 async function sendContactInquiry({ name, company, email, service, message }) {
+    const safeName = typeof name === 'string' && name.trim() ? name.trim() : 'Anonymous';
+    const safeCompany = typeof company === 'string' && company.trim() ? company.trim() : 'Not provided';
+    const safeEmail = typeof email === 'string' && email.trim() ? email.trim() : '';
+    const safeService = typeof service === 'string' && service.trim() ? service.trim() : 'General Project Build';
+    const safeMessage = typeof message === 'string' && message.trim() ? message.trim() : 'No additional message provided.';
+
     const receiverEmails = getReceiverEmails();
     console.log(`[Callisto Mailer] Processing inquiry for ${receiverEmails.length} recipient(s):`, receiverEmails.join(', '));
 
@@ -119,10 +125,10 @@ async function sendContactInquiry({ name, company, email, service, message }) {
     });
 
     const mailOptions = {
-        from: `"${name || 'Callisto Client'} (Callisto Client)" <${process.env.EMAIL_USER}>`,
-        replyTo: email,
+        from: `"${safeName === 'Anonymous' ? 'Callisto Client' : safeName} (Callisto Client)" <${process.env.EMAIL_USER}>`,
+        replyTo: safeEmail || undefined,
         to: receiverEmails,
-        subject: `New Project Inquiry: ${service || 'General Build'} - from ${name || 'Client'}`,
+        subject: `New Project Inquiry: ${safeService} - from ${safeName === 'Anonymous' ? 'Client' : safeName}`,
         html: `
             <!DOCTYPE html>
             <html>
@@ -143,33 +149,33 @@ async function sendContactInquiry({ name, company, email, service, message }) {
                                             <tr>
                                                 <td style="padding-bottom: 25px;">
                                                     <p style="margin: 0 0 5px 0; font-size: 11px; color: #ef4444; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Client Identity</p>
-                                                    <p style="margin: 0; font-size: 18px; color: #ffffff; font-weight: 600;">${name || 'Anonymous'}</p>
+                                                    <p style="margin: 0; font-size: 18px; color: #ffffff; font-weight: 600;">${safeName}</p>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td style="padding-bottom: 25px;">
                                                     <p style="margin: 0 0 5px 0; font-size: 11px; color: #ef4444; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Company</p>
-                                                    <p style="margin: 0; font-size: 16px; color: #e5e7eb;">${company || 'Direct / Independent'}</p>
+                                                    <p style="margin: 0; font-size: 16px; color: #e5e7eb;">${safeCompany}</p>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td style="padding-bottom: 25px;">
                                                     <p style="margin: 0 0 5px 0; font-size: 11px; color: #ef4444; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Email Address</p>
                                                     <p style="margin: 0; font-size: 16px;">
-                                                        <a href="mailto:${email}" style="color: #ef4444; text-decoration: none; border-bottom: 1px dashed #ef4444;">${email}</a>
+                                                        <a href="mailto:${safeEmail}" style="color: #ef4444; text-decoration: none; border-bottom: 1px dashed #ef4444;">${safeEmail || 'Not provided'}</a>
                                                     </p>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td style="padding-bottom: 40px;">
                                                     <p style="margin: 0 0 10px 0; font-size: 11px; color: #ef4444; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Requested Service</p>
-                                                    <span style="font-size: 14px; color: #ffffff; padding: 8px 16px; background-color: #111111; border-radius: 8px; border: 1px solid #333; display: inline-block;">${service || 'General Project Build'}</span>
+                                                    <span style="font-size: 14px; color: #ffffff; padding: 8px 16px; background-color: #111111; border-radius: 8px; border: 1px solid #333; display: inline-block;">${safeService}</span>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td style="padding: 30px; background-color: #111111; border-radius: 12px; border-left: 4px solid #ef4444; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);">
                                                     <p style="margin: 0 0 15px 0; font-size: 11px; color: #ef4444; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Project Brief</p>
-                                                    <p style="margin: 0; font-size: 15px; color: #d1d5db; line-height: 1.8; white-space: pre-wrap;">${message || 'No additional message provided.'}</p>
+                                                    <p style="margin: 0; font-size: 15px; color: #d1d5db; line-height: 1.8; white-space: pre-wrap;">${safeMessage}</p>
                                                 </td>
                                             </tr>
                                         </table>
@@ -194,11 +200,11 @@ async function sendContactInquiry({ name, company, email, service, message }) {
     console.log('[Callisto Mailer] ✅ Email sent successfully to:', receiverEmails.join(', '));
 
     const discordResult = await sendDiscordNotification({
-        name,
-        company,
-        email,
-        service,
-        message,
+        name: safeName,
+        company: safeCompany,
+        email: safeEmail,
+        service: safeService,
+        message: safeMessage,
         recipients: receiverEmails,
     });
 
