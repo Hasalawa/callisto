@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Shield, Globe, Database, Smartphone, Cpu, Send, MapPin, Phone, Mail, Terminal, Wifi, User, Building2, ChevronDown, ShieldCheck, CheckCircle2, AlertCircle, Loader2, MessageSquare, Lock } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useSpring, useTransform, useReducedMotion, useMotionValueEvent, useInView } from 'framer-motion';
+import { ArrowUpRight, Shield, Globe, Database, Smartphone, Cpu, Send, MapPin, Phone, Mail, Terminal, Wifi, User, Building2, ChevronDown, ShieldCheck, CheckCircle2, AlertCircle, Loader2, MessageSquare, Lock, Compass, Palette, Code, Rocket } from 'lucide-react';
 import { ParticleBackground, RevealOnScroll, HackerText, HeroGraphic, AccordionItem } from '../components/Shared';
 import { CyberServiceCard, ThreeDCarousel, InfiniteLogos, ProcessStep, TeamMember, Counter, PricingCard } from '../components/PageComponents';
 import Navbar from '../components/Navbar';
@@ -22,6 +22,277 @@ import { pricingPlans } from '../data/pricing';
 import { homeCoreServices } from '../data/services';
 import { validateNewsletterEmail } from '../utils/emailValidation';
 
+// --- INDIVIDUAL SCROLL-REVEAL STEP ROW (MIRRORS CORE SERVICES RevealOnScroll PATTERN) ---
+const TimelineStepRow = ({ step, isLast, isNodeActive, prefersReducedMotion, setNodeRef }) => {
+    const rowRef = useRef(null);
+    const isInView = useInView(rowRef, { once: false, margin: '-10%' });
+    const StepIcon = step.icon;
+    const isVisible = prefersReducedMotion || isInView;
+
+    return (
+        <div ref={rowRef} className="relative group">
+            {/* Static layout anchor at node resting position so timeline rail height/thresholds stay unaffected by reveal transforms */}
+            <div
+                ref={setNodeRef}
+                aria-hidden="true"
+                className="absolute left-0 top-8 sm:top-10 mt-0.5 w-12 h-12 sm:w-14 sm:h-14 pointer-events-none"
+            />
+
+            <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 50, scale: 0.95 }}
+                animate={
+                    isVisible
+                        ? { opacity: 1, y: 0, scale: 1 }
+                        : { opacity: 0, y: 50, scale: 0.95 }
+                }
+                transition={
+                    prefersReducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.6, ease: 'easeOut' }
+                }
+                className="relative will-change-transform"
+            >
+                {/* Soft borderless ambient hover wash */}
+                <div className="absolute inset-y-1 -inset-x-3 sm:-inset-x-6 rounded-2xl bg-gradient-to-r from-red-600/[0.08] via-orange-500/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+                <div className="relative z-10 flex items-start gap-5 sm:gap-8 py-8 sm:py-10">
+                    {/* Circular Step Node (muted until reached, illuminated when active) */}
+                    <div className="relative shrink-0 mt-0.5">
+                        <div
+                            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 ${isNodeActive
+                                    ? 'bg-gradient-to-br from-[#1b0808] via-[#120709] to-[#09090c] border border-red-500/80 shadow-[0_0_28px_rgba(220,38,38,0.5)] group-hover:border-orange-400 group-hover:from-red-600 group-hover:to-orange-600 group-hover:shadow-[0_0_38px_rgba(220,38,38,0.65)]'
+                                    : 'bg-[#09090c] border border-white/15 shadow-none group-hover:border-red-500/60 group-hover:shadow-[0_0_24px_rgba(220,38,38,0.3)]'
+                                }`}
+                        >
+                            <span
+                                className={`font-mono text-sm sm:text-base font-black tracking-wider transition-colors duration-300 ${isNodeActive
+                                        ? 'text-white drop-shadow-[0_0_10px_rgba(239,68,68,0.75)]'
+                                        : 'text-gray-500 group-hover:text-red-400'
+                                    }`}
+                            >
+                                {step.number}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Open Editorial Step Content */}
+                    <div className="flex-1 min-w-0 pt-0.5">
+                        {/* Inline Metadata Row: Icon + Phase Tag + Outcome Pill */}
+                        <div className="flex flex-wrap items-center gap-3 mb-3">
+                            <span
+                                className={`inline-flex items-center gap-2 font-mono text-xs tracking-[0.22em] uppercase font-semibold transition-colors duration-300 ${isNodeActive
+                                        ? 'text-red-400 group-hover:text-orange-400'
+                                        : 'text-gray-400 group-hover:text-red-400'
+                                    }`}
+                            >
+                                <StepIcon
+                                    size={15}
+                                    strokeWidth={2}
+                                    className={`transition-colors duration-300 ${isNodeActive
+                                            ? 'text-red-500 group-hover:text-orange-400'
+                                            : 'text-gray-500 group-hover:text-red-500'
+                                        }`}
+                                />
+                                PHASE {step.number}
+                            </span>
+                            <span className="w-1 h-1 rounded-full bg-white/20 hidden sm:inline-block" />
+                            <span
+                                className={`inline-flex items-center gap-1.5 text-[11px] font-mono bg-white/[0.04] border px-3 py-1 rounded-full transition-colors duration-300 ${isNodeActive
+                                        ? 'text-gray-200 border-red-500/25 group-hover:border-red-500/45 group-hover:text-white'
+                                        : 'text-gray-300 border-white/10 group-hover:border-red-500/35 group-hover:text-white'
+                                    }`}
+                            >
+                                <span
+                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${isNodeActive
+                                            ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)] group-hover:bg-orange-400'
+                                            : 'bg-white/30 group-hover:bg-red-500'
+                                        }`}
+                                />
+                                {step.tag}
+                            </span>
+                        </div>
+
+                        {/* Large, Crisp Step Title */}
+                        <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white group-hover:text-red-50 group-hover:translate-x-1 transition-all duration-300 leading-tight mb-3">
+                            {step.title}
+                        </h3>
+
+                        {/* Spacious, High-Contrast Description */}
+                        <p className="text-base sm:text-lg text-[#D1D5DB] group-hover:text-white/95 leading-relaxed max-w-2xl transition-colors">
+                            {step.desc}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Ultra-subtle horizontal gradient divider between steps */}
+                {!isLast && (
+                    <div
+                        className={`ml-[4.25rem] sm:ml-[5.5rem] h-[1px] bg-gradient-to-r transition-all duration-500 ${isNodeActive
+                                ? 'from-red-500/30 via-white/[0.08] to-transparent group-hover:from-red-500/50 group-hover:via-orange-500/20'
+                                : 'from-white/15 via-white/[0.06] to-transparent group-hover:from-red-500/40 group-hover:via-orange-500/15'
+                            }`}
+                    />
+                )}
+            </motion.div>
+        </div>
+    );
+};
+
+// --- SCROLL-DRIVEN VERTICAL TIMELINE FOR "HOW WE WORK" ---
+const HowWeWorkTimeline = ({ steps }) => {
+    const prefersReducedMotion = useReducedMotion();
+    const containerRef = useRef(null);
+    const trackRef = useRef(null);
+    const nodeRefs = useRef([]);
+
+    const [trackMetrics, setTrackMetrics] = useState({
+        top: 58,
+        height: 640,
+        thresholds: [0.02, 0.26, 0.5, 0.74, 0.96],
+    });
+    const [activeStepCount, setActiveStepCount] = useState(0);
+
+    // Measure exact vertical centers of nodes 01..05 on mount & resize (zero per-frame layout reads)
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return undefined;
+
+        const getCenterYRelativeToContainer = (el) => {
+            let offsetY = 0;
+            let current = el;
+            while (current && current !== container) {
+                offsetY += current.offsetTop;
+                current = current.offsetParent;
+            }
+            return offsetY + el.offsetHeight / 2;
+        };
+
+        const measure = () => {
+            const nodes = nodeRefs.current.slice(0, steps.length).filter(Boolean);
+            if (nodes.length < 2) return;
+
+            const centers = nodes.map((el) => getCenterYRelativeToContainer(el));
+
+            const top = centers[0];
+            const height = Math.max(1, centers[centers.length - 1] - top);
+            const thresholds = centers.map((c, idx) => {
+                if (idx === 0) return 0.02;
+                if (idx === centers.length - 1) return 0.96;
+                return Math.min(0.95, Math.max(0.05, (c - top) / height));
+            });
+
+            setTrackMetrics((prev) => {
+                if (
+                    Math.abs(prev.top - top) < 1 &&
+                    Math.abs(prev.height - height) < 1 &&
+                    prev.thresholds.length === thresholds.length
+                ) {
+                    return prev;
+                }
+                return { top, height, thresholds };
+            });
+        };
+
+        const rafId = window.requestAnimationFrame(measure);
+        const resizeObserver =
+            typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+        if (resizeObserver) resizeObserver.observe(container);
+        window.addEventListener('resize', measure, { passive: true });
+
+        return () => {
+            window.cancelAnimationFrame(rafId);
+            if (resizeObserver) resizeObserver.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, [steps.length]);
+
+    // Scroll progress bound directly to the exact span between Node 01 and Node 05
+    const { scrollYProgress } = useScroll({
+        target: trackRef,
+        offset: ['start 70%', 'end 70%'],
+    });
+
+    const smoothProgress = useSpring(scrollYProgress, {
+        stiffness: 190,
+        damping: 32,
+        mass: 0.25,
+        restDelta: 0.001,
+    });
+
+    const tipY = useTransform(smoothProgress, [0, 1], [0, trackMetrics.height]);
+    const tipOpacity = useTransform(smoothProgress, [0, 0.03, 0.97, 1], [0, 1, 1, 0.7]);
+
+    // Update illuminated node count only when crossing a step threshold (<= 5 updates total)
+    useMotionValueEvent(smoothProgress, 'change', (latest) => {
+        if (prefersReducedMotion) return;
+        let reached = 0;
+        for (let i = 0; i < trackMetrics.thresholds.length; i += 1) {
+            if (latest >= trackMetrics.thresholds[i]) {
+                reached = i + 1;
+            }
+        }
+        setActiveStepCount((prev) => (prev === reached ? prev : reached));
+    });
+
+    const effectiveActiveCount = prefersReducedMotion ? steps.length : activeStepCount;
+
+    return (
+        <div ref={containerRef} className="max-w-4xl mx-auto relative">
+            {/* Exact Node-01-to-Node-05 Timeline Track & Animated Foreground Fill */}
+            <div
+                ref={trackRef}
+                aria-hidden="true"
+                style={{ top: trackMetrics.top, height: trackMetrics.height }}
+                className="absolute left-6 sm:left-7 w-6 -translate-x-1/2 pointer-events-none"
+            >
+                {/* Dim inactive background rail */}
+                <div className="absolute left-1/2 top-0 bottom-0 w-[2px] -translate-x-1/2 bg-white/[0.1] rounded-full" />
+
+                {/* GPU-accelerated glowing foreground progress fill (scaleY) */}
+                <motion.div
+                    style={{
+                        scaleY: prefersReducedMotion ? 1 : smoothProgress,
+                        transformOrigin: 'top',
+                    }}
+                    className="absolute left-1/2 top-0 bottom-0 w-[2px] -translate-x-1/2 bg-gradient-to-b from-red-500 via-orange-500 to-red-500 rounded-full will-change-transform"
+                />
+
+                {/* Soft ambient glow halo synced with the foreground progress fill */}
+                <motion.div
+                    style={{
+                        scaleY: prefersReducedMotion ? 1 : smoothProgress,
+                        transformOrigin: 'top',
+                    }}
+                    className="absolute left-1/2 top-0 bottom-0 w-2.5 -translate-x-1/2 bg-gradient-to-b from-red-600/45 via-orange-500/35 to-red-500/40 blur-md will-change-transform"
+                />
+
+                {/* Subtle glowing leading-edge tip */}
+                {!prefersReducedMotion && (
+                    <motion.div
+                        style={{ y: tipY, opacity: tipOpacity }}
+                        className="absolute left-1/2 top-0 -ml-1.5 -mt-1.5 w-3 h-3 rounded-full bg-orange-400 shadow-[0_0_16px_4px_rgba(239,68,68,0.85)] will-change-transform"
+                    />
+                )}
+            </div>
+
+            <div>
+                {steps.map((step, idx) => (
+                    <TimelineStepRow
+                        key={step.number}
+                        step={step}
+                        isLast={idx === steps.length - 1}
+                        isNodeActive={idx < effectiveActiveCount}
+                        prefersReducedMotion={prefersReducedMotion}
+                        setNodeRef={(el) => {
+                            nodeRefs.current[idx] = el;
+                        }}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+};
+
 const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -29,6 +300,45 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
 
     // Services Data (all 9 Core Services rendered in a 3x3 desktop grid)
     const services = homeCoreServices;
+
+    // Workflow Steps for How We Work section
+    const processSteps = [
+        {
+            number: '01',
+            icon: Compass,
+            title: 'Discovery & Strategy',
+            desc: 'We analyze your business goals and technical requirements to create a solid roadmap.',
+            tag: 'Architecture & Scope',
+        },
+        {
+            number: '02',
+            icon: Palette,
+            title: 'UI/UX Design',
+            desc: 'Creating wireframes and prototypes to visualize the end product before coding.',
+            tag: 'Prototypes & Systems',
+        },
+        {
+            number: '03',
+            icon: Code,
+            title: 'Agile Development',
+            desc: 'Building your software in sprints with regular updates and feedback loops.',
+            tag: 'Iterative Sprints',
+        },
+        {
+            number: '04',
+            icon: ShieldCheck,
+            title: 'Testing & Security',
+            desc: 'Rigorous QA testing and security audits to ensure a bug-free launch.',
+            tag: 'QA & VAPT Audits',
+        },
+        {
+            number: '05',
+            icon: Rocket,
+            title: 'Deployment & Support',
+            desc: 'Launching your product and providing 24/7 maintenance support.',
+            tag: 'CI/CD & 24/7 SLA',
+        },
+    ];
 
     // Contact Form States (Update this part)
     const [formData, setFormData] = useState({
@@ -184,9 +494,23 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             <section id="services" className="py-12 md:py-16 px-6">
                 <div className="max-w-7xl mx-auto">
                     <RevealOnScroll>
-                        <div className="mb-20">
-                            <span className="text-red-500 font-mono text-sm tracking-widest uppercase">/// System Capabilities</span>
-                            <h2 className="text-4xl md:text-6xl font-bold mt-4">CORE SERVICES</h2>
+                        <div className="mb-16 md:mb-20">
+                            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
+                                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
+                                <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
+                                    /// System Capabilities
+                                </span>
+                            </div>
+                            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-white leading-[1.03]">
+                                CORE{' '}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-red-600">
+                                    SERVICES
+                                </span>
+                            </h2>
+                            <p className="text-[#A1A1AA] text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">
+                                Nine specialized engineering disciplines built for high-scale performance, cloud resilience, and military-grade security.
+                            </p>
+                            <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-red-600 via-orange-500 to-transparent rounded-full" />
                         </div>
                     </RevealOnScroll>
                     <div className="grid md:grid-cols-3 gap-6">
@@ -203,29 +527,72 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             </section>
 
             {/* --- PROCESS --- */}
-            <section id="process" className="py-12 md:py-16 bg-neutral-900/30">
-                <div className="max-w-4xl mx-auto">
+            <section id="process" className="py-20 md:py-28 px-4 sm:px-6 bg-[#070709] border-y border-white/5 relative overflow-hidden">
+                {/* Ambient glow & subtle engineering grid */}
+                <div
+                    className="absolute inset-0 pointer-events-none opacity-[0.16]"
+                    style={{
+                        backgroundImage: `
+                            linear-gradient(to right, rgba(220, 38, 38, 0.12) 1px, transparent 1px),
+                            linear-gradient(to bottom, rgba(220, 38, 38, 0.12) 1px, transparent 1px)
+                        `,
+                        backgroundSize: '56px 56px',
+                        maskImage: 'radial-gradient(ellipse 75% 65% at 50% 50%, black 25%, transparent 100%)',
+                        WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 50%, black 25%, transparent 100%)',
+                    }}
+                />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[260px] bg-red-600/[0.07] rounded-full blur-[130px] pointer-events-none" />
+
+                <div className="max-w-7xl mx-auto relative z-10">
+                    {/* Unified Next-Level Header */}
                     <RevealOnScroll>
-                        <div className="text-center mb-16">
-                            <h2 className="text-4xl font-bold mb-4">HOW WE WORK</h2>
-                            <p className="text-gray-400">Our proven methodology for success.</p>
+                        <div className="text-center mb-16 md:mb-20">
+                            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
+                                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
+                                <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
+                                    /// Execution Protocol
+                                </span>
+                            </div>
+                            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-white leading-[1.03]">
+                                HOW WE{' '}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-red-600">
+                                    WORK
+                                </span>
+                            </h2>
+                            <p className="text-[#A1A1AA] text-base sm:text-lg mt-4 max-w-2xl mx-auto leading-relaxed">
+                                Our proven methodology for success—guiding your product from initial architecture to resilient 24/7 production.
+                            </p>
+                            <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-transparent via-red-500 to-transparent mx-auto rounded-full" />
                         </div>
                     </RevealOnScroll>
-                    <div className="pl-4">
-                        <ProcessStep number="1" title="Discovery & Strategy" desc="We analyze your business goals and technical requirements to create a solid roadmap." />
-                        <ProcessStep number="2" title="UI/UX Design" desc="Creating wireframes and prototypes to visualize the end product before coding." />
-                        <ProcessStep number="3" title="Agile Development" desc="Building your software in sprints with regular updates and feedback loops." />
-                        <ProcessStep number="4" title="Testing & Security" desc="Rigorous QA testing and security audits to ensure a bug-free launch." />
-                        <ProcessStep number="5" title="Deployment & Support" desc="Launching your product and providing 24/7 maintenance support." />
-                    </div>
+
+                    {/* Open Vertical Step-by-Step Timeline */}
+                    <HowWeWorkTimeline steps={processSteps} />
                 </div>
             </section>
 
             {/* --- PROJECTS --- */}
-            <section id="projects" className="pt-12 md:pt-16 overflow-hidden">
-                <div className="max-w-7xl mx-auto">
+            <section id="projects" className="pt-20 md:pt-24 overflow-hidden">
+                <div className="max-w-7xl mx-auto px-6">
                     <RevealOnScroll>
-                        <h2 className="text-5xl font-black mb-4 text-center">FEATURED WORK</h2>
+                        <div className="text-center mb-10 md:mb-12">
+                            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
+                                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
+                                <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
+                                    /// Deployed Portfolio
+                                </span>
+                            </div>
+                            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-white leading-[1.03]">
+                                FEATURED{' '}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-red-600">
+                                    WORK
+                                </span>
+                            </h2>
+                            <p className="text-[#A1A1AA] text-base sm:text-lg mt-4 max-w-2xl mx-auto leading-relaxed">
+                                Production-grade platforms, mobile apps, and intelligent enterprise systems shipped for forward-thinking organizations.
+                            </p>
+                            <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-transparent via-red-500 to-transparent mx-auto rounded-full" />
+                        </div>
                     </RevealOnScroll>
                     <RevealOnScroll delay={0.2}>
                         <ThreeDCarousel navigateTo={navigateTo} />
@@ -398,10 +765,23 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             >
                 <div className="max-w-7xl mx-auto relative z-10">
                     <RevealOnScroll>
-                        <div className="mb-20 text-center">
-                            <span className="text-red-500 font-mono text-sm tracking-widest uppercase">/// The Squad</span>
-                            <h2 className="text-4xl md:text-5xl font-black mt-4 text-white">MEET THE MINDS</h2>
-                            <p className="text-gray-400 mt-4 max-w-2xl mx-auto">The elite engineers and strategists behind Callisto's digital dominance.</p>
+                        <div className="mb-16 md:mb-20 text-center">
+                            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
+                                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
+                                <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
+                                    /// The Squad
+                                </span>
+                            </div>
+                            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-white leading-[1.03]">
+                                MEET THE{' '}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-red-600">
+                                    MINDS
+                                </span>
+                            </h2>
+                            <p className="text-[#A1A1AA] text-base sm:text-lg mt-4 max-w-2xl mx-auto leading-relaxed">
+                                The elite engineers and strategists behind Callisto&apos;s digital dominance.
+                            </p>
+                            <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-transparent via-red-500 to-transparent mx-auto rounded-full" />
                         </div>
                     </RevealOnScroll>
 
