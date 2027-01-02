@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
 const { Client } = require('pg');
 
@@ -13,6 +15,9 @@ let cachedServiceRoleKey = null;
 let tableInitialized = false;
 let initAttempted = false;
 let initInFlight = null;
+let inquiriesTableInitialized = false;
+let inquiriesInitAttempted = false;
+let inquiriesInitInFlight = null;
 
 function isConfigured(value) {
     if (!value || typeof value !== 'string') return false;
@@ -88,7 +93,7 @@ async function ensureNewsletterTable({ force = false } = {}) {
 
         if (!isValidPostgresUrl(databaseUrl)) {
             console.warn(
-                '[Callisto Supabase] ⚠️ DATABASE_URL is missing or uses a placeholder in backend/.env. Skipping automatic creation of "newsletter_subscribers" table.'
+                '[Callisto Supabase] ⚠️ DATABASE_URL is missing or uses a placeholder in .env. Skipping automatic creation of "newsletter_subscribers" table.'
             );
             return { initialized: false, reason: 'NOT_CONFIGURED' };
         }
@@ -142,15 +147,78 @@ async function ensureNewsletterTable({ force = false } = {}) {
     }
 }
 
+async function ensureInquiriesTable({ force = false } = {}) {
+    if (inquiriesTableInitialized || (inquiriesInitAttempted && !force)) {
+        return { initialized: inquiriesTableInitialized, cached: true };
+    }
+
+    if (inquiriesInitInFlight) {
+        return inquiriesInitInFlight;
+    }
+
+    inquiriesInitInFlight = (async () => {
+        const databaseUrl = process.env.DATABASE_URL;
+
+        if (!isValidPostgresUrl(databaseUrl)) {
+            console.warn(
+                '[Callisto Supabase] ⚠️ DATABASE_URL is missing or uses a placeholder in .env. Skipping automatic creation of "project_inquiries" table.'
+            );
+            return { initialized: false, reason: 'NOT_CONFIGURED' };
+        }
+
+        const trimmedUrl = databaseUrl.trim();
+        const isLocalDb =
+            trimmedUrl.includes('localhost') || trimmedUrl.includes('127.0.0.1');
+
+        const client = new Client({
+            connectionString: trimmedUrl,
+            ssl: isLocalDb ? false : { rejectUnauthorized: false },
+            connectionTimeoutMillis: 10000,
+        });
+
+        try {
+            const sqlPath = path.resolve(__dirname, '../sql/create_inquiries_table.sql');
+            const migrationSql = fs.readFileSync(sqlPath, 'utf8');
+
+            await client.connect();
+            await client.query(migrationSql);
+            inquiriesTableInitialized = true;
+            console.log(
+                '[Callisto Supabase] ✅ Table "project_inquiries" is ready.'
+            );
+            return { initialized: true };
+        } catch (err) {
+            console.error(
+                '[Callisto Supabase] ❌ Failed to initialize "project_inquiries" table:',
+                err.message
+            );
+            return { initialized: false, reason: 'DB_ERROR', error: err.message };
+        } finally {
+            try {
+                await client.end();
+            } catch {
+                // Ignore cleanup errors on failed connections
+            }
+        }
+    })();
+
+    try {
+        return await inquiriesInitInFlight;
+    } finally {
+        inquiriesInitAttempted = true;
+        inquiriesInitInFlight = null;
+    }
+}
+
 function logSupabaseStartupWarnings() {
     if (!isValidHttpUrl(process.env.SUPABASE_URL)) {
         console.warn(
-            '[Callisto Supabase] ⚠️ SUPABASE_URL is missing or uses a placeholder in backend/.env.'
+            '[Callisto Supabase] ⚠️ SUPABASE_URL is missing or uses a placeholder in .env.'
         );
     }
     if (!isConfigured(process.env.SUPABASE_SERVICE_ROLE_KEY)) {
         console.warn(
-            '[Callisto Supabase] ⚠️ SUPABASE_SERVICE_ROLE_KEY is missing or uses a placeholder in backend/.env.'
+            '[Callisto Supabase] ⚠️ SUPABASE_SERVICE_ROLE_KEY is missing or uses a placeholder in .env.'
         );
     }
 }
@@ -158,6 +226,7 @@ function logSupabaseStartupWarnings() {
 module.exports = {
     getSupabaseClient,
     ensureNewsletterTable,
+    ensureInquiriesTable,
     isSupabaseConfigured,
     logSupabaseStartupWarnings,
 };

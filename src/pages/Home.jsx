@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring, useTransform, useReducedMotion, useMotionValueEvent, useInView } from 'framer-motion';
-import { ArrowUpRight, Shield, Globe, Database, Smartphone, Cpu, Send, MapPin, Phone, Mail, Terminal, Wifi, User, Building2, ChevronDown, ShieldCheck, CheckCircle2, AlertCircle, Loader2, MessageSquare, Lock, Compass, Palette, Code, Rocket } from 'lucide-react';
+import { ArrowUpRight, Shield, Globe, Database, Smartphone, Cpu, Send, MapPin, Phone, Mail, Terminal, Wifi, User, Building2, ChevronDown, ShieldCheck, CheckCircle2, AlertCircle, Loader2, MessageSquare, Lock, Compass, Palette, Code, Rocket, Check, Sparkles } from 'lucide-react';
 import { ParticleBackground, RevealOnScroll, HackerText, HeroGraphic, AccordionItem } from '../components/Shared';
 import { CyberServiceCard, ThreeDCarousel, InfiniteLogos, ProcessStep, TeamMember, Counter, PricingCard } from '../components/PageComponents';
 import Navbar from '../components/Navbar';
@@ -60,14 +60,14 @@ const TimelineStepRow = ({ step, isLast, isNodeActive, prefersReducedMotion, set
                     <div className="relative shrink-0 mt-0.5">
                         <div
                             className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 ${isNodeActive
-                                    ? 'bg-gradient-to-br from-[#1b0808] via-[#120709] to-[#09090c] border border-red-500/80 shadow-[0_0_28px_rgba(220,38,38,0.5)] group-hover:border-orange-400 group-hover:from-red-600 group-hover:to-orange-600 group-hover:shadow-[0_0_38px_rgba(220,38,38,0.65)]'
-                                    : 'bg-[#09090c] border border-white/15 shadow-none group-hover:border-red-500/60 group-hover:shadow-[0_0_24px_rgba(220,38,38,0.3)]'
+                                ? 'bg-gradient-to-br from-[#1b0808] via-[#120709] to-[#09090c] border border-red-500/80 shadow-[0_0_28px_rgba(220,38,38,0.5)] group-hover:border-orange-400 group-hover:from-red-600 group-hover:to-orange-600 group-hover:shadow-[0_0_38px_rgba(220,38,38,0.65)]'
+                                : 'bg-[#09090c] border border-white/15 shadow-none group-hover:border-red-500/60 group-hover:shadow-[0_0_24px_rgba(220,38,38,0.3)]'
                                 }`}
                         >
                             <span
                                 className={`font-mono text-sm sm:text-base font-black tracking-wider transition-colors duration-300 ${isNodeActive
-                                        ? 'text-white drop-shadow-[0_0_10px_rgba(239,68,68,0.75)]'
-                                        : 'text-gray-500 group-hover:text-red-400'
+                                    ? 'text-white drop-shadow-[0_0_10px_rgba(239,68,68,0.75)]'
+                                    : 'text-gray-500 group-hover:text-red-400'
                                     }`}
                             >
                                 {step.number}
@@ -81,16 +81,16 @@ const TimelineStepRow = ({ step, isLast, isNodeActive, prefersReducedMotion, set
                         <div className="flex flex-wrap items-center gap-3 mb-3">
                             <span
                                 className={`inline-flex items-center gap-2 font-mono text-xs tracking-[0.22em] uppercase font-semibold transition-colors duration-300 ${isNodeActive
-                                        ? 'text-red-400 group-hover:text-orange-400'
-                                        : 'text-gray-400 group-hover:text-red-400'
+                                    ? 'text-red-400 group-hover:text-orange-400'
+                                    : 'text-gray-400 group-hover:text-red-400'
                                     }`}
                             >
                                 <StepIcon
                                     size={15}
                                     strokeWidth={2}
                                     className={`transition-colors duration-300 ${isNodeActive
-                                            ? 'text-red-500 group-hover:text-orange-400'
-                                            : 'text-gray-500 group-hover:text-red-500'
+                                        ? 'text-red-500 group-hover:text-orange-400'
+                                        : 'text-gray-500 group-hover:text-red-500'
                                         }`}
                                 />
                                 PHASE {step.number}
@@ -98,14 +98,14 @@ const TimelineStepRow = ({ step, isLast, isNodeActive, prefersReducedMotion, set
                             <span className="w-1 h-1 rounded-full bg-white/20 hidden sm:inline-block" />
                             <span
                                 className={`inline-flex items-center gap-1.5 text-[11px] font-mono bg-white/[0.04] border px-3 py-1 rounded-full transition-colors duration-300 ${isNodeActive
-                                        ? 'text-gray-200 border-red-500/25 group-hover:border-red-500/45 group-hover:text-white'
-                                        : 'text-gray-300 border-white/10 group-hover:border-red-500/35 group-hover:text-white'
+                                    ? 'text-gray-200 border-red-500/25 group-hover:border-red-500/45 group-hover:text-white'
+                                    : 'text-gray-300 border-white/10 group-hover:border-red-500/35 group-hover:text-white'
                                     }`}
                             >
                                 <span
                                     className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${isNodeActive
-                                            ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)] group-hover:bg-orange-400'
-                                            : 'bg-white/30 group-hover:bg-red-500'
+                                        ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)] group-hover:bg-orange-400'
+                                        : 'bg-white/30 group-hover:bg-red-500'
                                         }`}
                                 />
                                 {step.tag}
@@ -128,8 +128,8 @@ const TimelineStepRow = ({ step, isLast, isNodeActive, prefersReducedMotion, set
                 {!isLast && (
                     <div
                         className={`ml-[4.25rem] sm:ml-[5.5rem] h-[1px] bg-gradient-to-r transition-all duration-500 ${isNodeActive
-                                ? 'from-red-500/30 via-white/[0.08] to-transparent group-hover:from-red-500/50 group-hover:via-orange-500/20'
-                                : 'from-white/15 via-white/[0.06] to-transparent group-hover:from-red-500/40 group-hover:via-orange-500/15'
+                            ? 'from-red-500/30 via-white/[0.08] to-transparent group-hover:from-red-500/50 group-hover:via-orange-500/20'
+                            : 'from-white/15 via-white/[0.06] to-transparent group-hover:from-red-500/40 group-hover:via-orange-500/15'
                             }`}
                     />
                 )}
@@ -293,6 +293,202 @@ const HowWeWorkTimeline = ({ steps }) => {
     );
 };
 
+// --- PROGRESSIVE SCROLL-TRIGGERED PRICING TIER CARD ---
+const PricingTierCard = ({ plan, index, onSelect }) => {
+    const prefersReducedMotion = useReducedMotion();
+    const cardRef = useRef(null);
+    const isInView = useInView(cardRef, { once: false, margin: '-10%' });
+    const isVisible = prefersReducedMotion || isInView;
+    const isRecommended = Boolean(plan.recommended);
+    const scopeLabel = plan.billingUnit
+        ? plan.billingUnit
+        : plan.currency
+            ? '/ project'
+            : 'Tailored scope';
+
+    return (
+        <div
+            ref={cardRef}
+            className={
+                isRecommended
+                    ? 'flex flex-col h-full lg:z-10'
+                    : 'flex flex-col h-full lg:py-5'
+            }
+        >
+            <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 44, scale: 0.96 }}
+                animate={
+                    isVisible
+                        ? { opacity: 1, y: 0, scale: 1 }
+                        : { opacity: 0, y: 44, scale: 0.96 }
+                }
+                transition={
+                    prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            duration: 0.6,
+                            delay: isVisible ? index * 0.12 : 0,
+                            ease: [0.22, 1, 0.36, 1],
+                        }
+                }
+                className="flex-1 flex flex-col h-full will-change-transform"
+            >
+                <div
+                    className={
+                        isRecommended
+                            ? 'group relative flex-1 flex flex-col h-full p-[1px] rounded-[2rem] bg-gradient-to-b from-red-500/80 via-orange-500/35 to-red-900/20 shadow-[0_28px_90px_rgba(220,38,38,0.26)] hover:shadow-[0_36px_105px_rgba(220,38,38,0.38)] transition-all duration-300 lg:scale-[1.04] hover:-translate-y-2'
+                            : 'group relative flex-1 flex flex-col h-full p-[1px] rounded-[2rem] bg-gradient-to-b from-white/15 via-white/[0.06] to-white/[0.03] hover:from-red-500/50 hover:via-orange-500/20 hover:to-white/5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] hover:shadow-[0_26px_75px_rgba(220,38,38,0.16)] transition-all duration-300 hover:-translate-y-1.5'
+                    }
+                >
+                    <div
+                        className={
+                            isRecommended
+                                ? 'flex-1 flex flex-col h-full rounded-[calc(2rem-1px)] p-7 sm:p-8 lg:px-9 lg:py-10 bg-gradient-to-b from-[#1a0808]/95 via-[#0e090a]/96 to-[#070709]/98 backdrop-blur-2xl relative overflow-hidden'
+                                : 'flex-1 flex flex-col h-full rounded-[calc(2rem-1px)] p-7 sm:p-8 lg:p-9 bg-gradient-to-b from-[#0e0e12]/95 via-[#09090c]/96 to-[#060608]/98 backdrop-blur-2xl relative overflow-hidden'
+                        }
+                    >
+                        {/* Top Accent Hairline */}
+                        <div
+                            className={
+                                isRecommended
+                                    ? 'absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-red-400 to-transparent'
+                                    : 'absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 group-hover:via-red-500/80 to-transparent transition-all duration-500'
+                            }
+                        />
+
+                        {/* Soft Ambient Top/Corner Glow */}
+                        <div
+                            className={
+                                isRecommended
+                                    ? 'absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br from-red-600/25 to-orange-500/15 rounded-full blur-[90px] pointer-events-none'
+                                    : 'absolute -top-24 -right-24 w-56 h-56 bg-gradient-to-br from-red-600/15 to-orange-500/10 rounded-full blur-[90px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none'
+                            }
+                        />
+
+                        {/* Tier Header & Prominent Recommended Badge */}
+                        <div className="relative z-10 flex items-start justify-between gap-3 mb-6">
+                            <div>
+                                <span
+                                    className={
+                                        isRecommended
+                                            ? 'font-mono text-[10px] uppercase tracking-[0.22em] text-red-400 font-semibold block mb-1.5'
+                                            : 'font-mono text-[10px] uppercase tracking-[0.22em] text-gray-500 group-hover:text-red-400/80 transition-colors block mb-1.5'
+                                    }
+                                >
+                                    TIER 0{index + 1}
+                                </span>
+                                <h3 className="text-2xl font-black text-white tracking-tight">
+                                    {plan.title}
+                                </h3>
+                            </div>
+
+                            {plan.badge && (
+                                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-red-600 via-red-500 to-orange-500 border border-red-300/50 text-[11px] sm:text-xs font-mono font-extrabold text-white uppercase tracking-[0.18em] shadow-[0_0_28px_rgba(239,68,68,0.6)] shrink-0">
+                                    <Sparkles size={13} className="shrink-0" />
+                                    {plan.badge}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Price & Billing Scope */}
+                        <div className="relative z-10 flex items-baseline flex-wrap gap-x-2 gap-y-1 mb-5">
+                            <div className="flex items-baseline tabular-nums">
+                                {plan.currency && (
+                                    <span
+                                        className={
+                                            isRecommended
+                                                ? 'text-2xl font-mono font-bold text-red-400 mr-1'
+                                                : 'text-2xl font-mono font-bold text-gray-400 mr-1'
+                                        }
+                                    >
+                                        {plan.currency}
+                                    </span>
+                                )}
+                                <span
+                                    className={
+                                        isRecommended
+                                            ? 'text-5xl sm:text-[3.5rem] font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-red-50 to-orange-200 tracking-tight leading-none'
+                                            : 'text-5xl sm:text-[3.25rem] font-black text-white tracking-tight leading-none'
+                                    }
+                                >
+                                    {plan.price}
+                                </span>
+                            </div>
+                            <span className="text-xs font-mono text-gray-400 uppercase tracking-wider">
+                                {scopeLabel}
+                            </span>
+                        </div>
+
+                        {/* Plan Description */}
+                        <p
+                            className={`relative z-10 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed pb-7 mb-7 border-b ${isRecommended ? 'border-red-500/20' : 'border-white/[0.08]'
+                                }`}
+                        >
+                            {plan.description}
+                        </p>
+
+                        {/* Features List */}
+                        <div className="relative z-10 flex-1 flex flex-col mb-8">
+                            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-gray-500 mb-4">
+                                Included Deliverables
+                            </span>
+                            <ul className="space-y-3.5">
+                                {(plan.features || []).map((feature, idx) => (
+                                    <li
+                                        key={idx}
+                                        className="flex items-start gap-3 text-sm sm:text-[15px] leading-snug"
+                                    >
+                                        <span
+                                            className={
+                                                isRecommended
+                                                    ? 'mt-0.5 w-5 h-5 rounded-md bg-gradient-to-br from-red-600/30 to-orange-500/20 border border-red-500/50 text-red-400 flex items-center justify-center shrink-0'
+                                                    : 'mt-0.5 w-5 h-5 rounded-md bg-white/[0.04] border border-white/15 group-hover:border-red-500/35 text-red-400/90 flex items-center justify-center shrink-0 transition-colors'
+                                            }
+                                        >
+                                            <Check size={12} strokeWidth={2.75} />
+                                        </span>
+                                        <span
+                                            className={
+                                                isRecommended
+                                                    ? 'text-gray-100 font-medium'
+                                                    : 'text-gray-300 group-hover:text-gray-100 transition-colors'
+                                            }
+                                        >
+                                            {feature}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Bottom-Anchored Primary CTA */}
+                        <div className="relative z-10 mt-auto pt-2">
+                            <button
+                                type="button"
+                                onClick={() => onSelect(plan.cta?.target || plan.title)}
+                                className={
+                                    isRecommended
+                                        ? 'w-full group/btn relative py-4 px-6 rounded-xl bg-gradient-to-r from-red-600 via-red-600 to-orange-600 hover:from-red-500 hover:via-red-600 hover:to-orange-500 text-white font-black text-xs sm:text-sm tracking-[0.18em] uppercase shadow-[0_10px_35px_rgba(220,38,38,0.4)] hover:shadow-[0_16px_45px_rgba(220,38,38,0.6)] ring-1 ring-red-400/35 transition-all duration-300 overflow-hidden active:scale-[0.98]'
+                                        : 'w-full group/btn relative py-4 px-6 rounded-xl bg-white/[0.03] hover:bg-red-600/15 border border-white/15 hover:border-red-500/60 text-white font-bold text-xs sm:text-sm tracking-[0.18em] uppercase hover:shadow-[0_0_30px_rgba(220,38,38,0.2)] transition-all duration-300 overflow-hidden active:scale-[0.98]'
+                                }
+                            >
+                                <span className="relative z-10 flex items-center justify-center gap-2">
+                                    {plan.cta?.label}
+                                    <ArrowUpRight
+                                        size={16}
+                                        className="transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                                    />
+                                </span>
+                                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full ease-in-out pointer-events-none" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </motion.div>
+        </div>
+    );
+};
+
 const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -404,6 +600,11 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                 body: JSON.stringify({
                     ...formData,
                     email: formData.email.trim().toLowerCase(),
+                    source: 'home_contact',
+                    service_or_project: formData.service,
+                    metadata: {
+                        form: 'home_contact_section',
+                    },
                 })
             });
 
@@ -412,11 +613,12 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                 setFormData({ name: '', company: '', email: '', service: '', message: '' });
                 setTimeout(() => setStatus(''), 5000);
             } else {
-                throw new Error('Failed to send');
+                const errData = await response.json().catch(() => null);
+                throw new Error(errData?.message || 'Failed to send');
             }
-        } catch {
+        } catch (err) {
             setStatus('error');
-            setErrorMessage('Failed to send the message. Please try again later.');
+            setErrorMessage(err?.message && err.message !== 'Failed to send' ? err.message : 'Failed to send the message. Please try again later.');
         }
     };
 
@@ -491,10 +693,11 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             </section>
 
             {/* --- SERVICES (CLICK FIXED HERE) --- */}
-            <section id="services" className="py-12 md:py-16 px-6">
-                <div className="max-w-7xl mx-auto">
+            <section id="services" className="py-16 md:py-24 px-4 sm:px-6 relative overflow-hidden">
+                <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[680px] h-[340px] bg-red-600/[0.05] rounded-full blur-[140px] pointer-events-none" />
+                <div className="max-w-7xl mx-auto relative z-10">
                     <RevealOnScroll>
-                        <div className="mb-16 md:mb-20">
+                        <div className="mb-14 md:mb-18">
                             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
                                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
                                 <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
@@ -513,9 +716,9 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                             <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-red-600 via-orange-500 to-transparent rounded-full" />
                         </div>
                     </RevealOnScroll>
-                    <div className="grid md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                         {services.map((service, idx) => (
-                            <RevealOnScroll key={idx} delay={idx * 0.1}>
+                            <RevealOnScroll key={service.id} delay={(idx % 3) * 0.08}>
                                 {/* FIXED: Now passing 'service-' prefix */}
                                 <div onClick={() => navigateTo('service-' + service.id)} className="h-full cursor-pointer">
                                     <CyberServiceCard index={idx} icon={service.icon} title={service.title} desc={service.desc} />
@@ -575,7 +778,7 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             <section id="projects" className="pt-20 md:pt-24 overflow-hidden">
                 <div className="max-w-7xl mx-auto px-6">
                     <RevealOnScroll>
-                        <div className="text-center mb-10 md:mb-12">
+                        <div className="text-center mb-2 md:mb-3">
                             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
                                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
                                 <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
@@ -594,17 +797,19 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                             <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-transparent via-red-500 to-transparent mx-auto rounded-full" />
                         </div>
                     </RevealOnScroll>
-                    <RevealOnScroll delay={0.2}>
-                        <ThreeDCarousel navigateTo={navigateTo} />
-                    </RevealOnScroll>
+                    <div className="-mt-4 md:-mt-6">
+                        <RevealOnScroll delay={0.2}>
+                            <ThreeDCarousel navigateTo={navigateTo} />
+                        </RevealOnScroll>
+                    </div>
                 </div>
             </section>
 
             {/* --- PRICING --- */}
-            <section id="pricing" className="py-24 md:py-32 px-6 bg-[#050505] relative z-10 overflow-hidden">
-
-                {/* Background ambient glow */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-900/10 rounded-full blur-[120px] pointer-events-none"></div>
+            <section id="pricing" className="py-24 md:py-32 px-4 sm:px-6 bg-[#050505] relative z-10 overflow-hidden border-t border-white/5">
+                {/* Ambient background depth glows */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[360px] bg-red-600/[0.07] rounded-full blur-[140px] pointer-events-none" />
+                <div className="absolute -bottom-24 right-1/4 w-[420px] h-[260px] bg-orange-600/[0.05] rounded-full blur-[130px] pointer-events-none" />
 
                 {/* --- PLAN SELECTION ALERT --- */}
                 <AnimatePresence>
@@ -613,10 +818,11 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                             initial={{ opacity: 0, y: -20, x: "-50%" }}
                             animate={{ opacity: 1, y: 0, x: "-50%" }}
                             exit={{ opacity: 0, y: -20, x: "-50%" }}
-                            className="fixed top-24 left-1/2 z-[100] bg-[#0a0a0a]/95 backdrop-blur-xl border border-red-500/30 px-6 py-5 rounded-2xl shadow-[0_0_40px_rgba(220,38,38,0.3)] flex items-center gap-5 w-[90%] max-w-md"
+                            className="fixed top-24 left-1/2 z-[100] bg-[#0a0a0d]/95 backdrop-blur-2xl border border-red-500/35 px-6 py-5 rounded-2xl shadow-[0_0_45px_rgba(220,38,38,0.3)] flex items-center gap-4 w-[90%] max-w-md overflow-hidden"
                         >
-                            <div className="w-12 h-12 bg-red-900/20 rounded-full flex items-center justify-center border border-red-500/30 animate-pulse shrink-0">
-                                <Send className="text-red-500" size={24} />
+                            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-red-500 to-transparent" />
+                            <div className="w-11 h-11 bg-red-600/15 rounded-xl flex items-center justify-center border border-red-500/35 shrink-0">
+                                <Send className="text-red-500" size={20} />
                             </div>
                             <div>
                                 <h4 className="text-white font-bold text-sm md:text-base tracking-wide">
@@ -631,111 +837,38 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                 </AnimatePresence>
 
                 <div className="max-w-7xl mx-auto relative z-10">
+                    {/* Unified Next-Level Header */}
                     <RevealOnScroll>
-                        <div className="mb-20 text-center">
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-                                <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.8)]"></span>
-                                <span className="text-red-500 font-mono text-xs tracking-widest uppercase">/// Strategic Investment</span>
+                        <div className="mb-16 md:mb-20 text-center">
+                            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-[0_0_25px_rgba(220,38,38,0.12)] mb-5">
+                                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(220,38,38,0.9)]" />
+                                <span className="text-red-400 font-mono text-[11px] tracking-[0.22em] uppercase font-semibold">
+                                    /// Strategic Investment
+                                </span>
                             </div>
-                            <h2 className="text-5xl md:text-7xl font-black mt-4 text-white uppercase tracking-tighter">
-                                PROJECT <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-500">PRICING</span>
+                            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-white leading-[1.03]">
+                                PROJECT{' '}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-red-600">
+                                    PRICING
+                                </span>
                             </h2>
-                            <p className="text-gray-400 mt-6 text-lg max-w-2xl mx-auto leading-relaxed">
+                            <p className="text-[#A1A1AA] text-base sm:text-lg mt-4 max-w-2xl mx-auto leading-relaxed">
                                 Transparent pricing architectures engineered for scale. Choose the operational tier that aligns with your mission objectives.
                             </p>
+                            <div className="mt-6 h-[2px] w-28 bg-gradient-to-r from-transparent via-red-500 to-transparent mx-auto rounded-full" />
                         </div>
                     </RevealOnScroll>
 
-                    <div className="grid lg:grid-cols-3 gap-8 items-center">
-                        {pricingPlans.map((plan, index) => {
-                            const isRecommended = Boolean(plan.recommended);
-                            const animationDelays = [0.1, 0.2, 0.3];
-                            const delay = animationDelays[index] ?? (index + 1) * 0.1;
-
-                            return (
-                                <RevealOnScroll key={plan.id} delay={delay}>
-                                    <div
-                                        className={
-                                            isRecommended
-                                                ? "bg-gradient-to-b from-[#1a0505] to-[#0a0a0a] backdrop-blur-2xl border border-red-500/50 rounded-[2rem] p-10 transition-all duration-500 shadow-[0_0_30px_rgba(220,38,38,0.1)] group hover:-translate-y-4 hover:shadow-[0_20px_50px_rgba(220,38,38,0.25)] relative overflow-hidden h-full flex flex-col lg:scale-105 z-10"
-                                                : "bg-[#0a0a0a]/60 backdrop-blur-2xl border border-white/10 rounded-[2rem] p-10 transition-all duration-500 hover:border-red-500/40 hover:shadow-[0_10px_40px_rgba(220,38,38,0.15)] group hover:-translate-y-2 relative overflow-hidden h-full flex flex-col"
-                                        }
-                                    >
-                                        {isRecommended ? (
-                                            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
-                                        ) : (
-                                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:via-red-500/50 transition-all duration-500"></div>
-                                        )}
-
-                                        {plan.badge && (
-                                            <div className="absolute top-5 right-5 bg-gradient-to-r from-red-600 to-red-500 border border-red-400/80 px-4 py-1.5 rounded-full shadow-[0_0_20px_rgba(220,38,38,0.8)] z-20">
-                                                <span className="text-[10px] sm:text-xs font-black text-white tracking-widest uppercase drop-shadow-md">{plan.badge}</span>
-                                            </div>
-                                        )}
-
-                                        <h3 className={`text-xl font-bold text-white mb-2 ${plan.badge ? 'mt-2' : ''}`}>{plan.title}</h3>
-                                        <div className="flex items-baseline gap-1 mb-6">
-                                            {plan.currency && (
-                                                <span className="text-gray-500 font-mono">{plan.currency}</span>
-                                            )}
-                                            <span
-                                                className={
-                                                    isRecommended
-                                                        ? "text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 tracking-tighter"
-                                                        : "text-5xl font-black text-white tracking-tighter"
-                                                }
-                                            >
-                                                {plan.price}
-                                            </span>
-                                            {plan.billingUnit && (
-                                                <span className="text-gray-500 font-mono text-sm">{plan.billingUnit}</span>
-                                            )}
-                                        </div>
-                                        <p className={`text-sm text-gray-400 mb-8 pb-8 border-b ${isRecommended ? 'border-red-500/20' : 'border-white/10'}`}>
-                                            {plan.description}
-                                        </p>
-                                        <ul className="space-y-5 mb-10 flex-grow">
-                                            {(plan.features || []).map((feature, idx) => (
-                                                <li
-                                                    key={idx}
-                                                    className={
-                                                        isRecommended
-                                                            ? "flex items-center text-sm text-white font-medium"
-                                                            : "flex items-center text-sm text-gray-300"
-                                                    }
-                                                >
-                                                    <span
-                                                        className={
-                                                            isRecommended
-                                                                ? "w-2 h-2 rounded-full bg-red-500 mr-4 shadow-[0_0_12px_rgba(220,38,38,1)]"
-                                                                : "w-1.5 h-1.5 rounded-full bg-red-500/80 mr-4 shadow-[0_0_8px_rgba(220,38,38,0.8)]"
-                                                        }
-                                                    ></span>
-                                                    {feature}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                        <button
-                                            onClick={() => handlePlanSelection(plan.cta?.target || plan.title)}
-                                            className={
-                                                isRecommended
-                                                    ? "w-full py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-800 text-white font-black text-sm tracking-widest shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_40px_rgba(220,38,38,0.6)] transition-all overflow-hidden relative group/btn"
-                                                    : "w-full py-4 rounded-xl border border-white/10 text-white font-bold text-sm tracking-wide hover:bg-white/5 transition-all"
-                                            }
-                                        >
-                                            {isRecommended ? (
-                                                <>
-                                                    <span className="relative z-10">{plan.cta?.label}</span>
-                                                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full ease-in-out"></div>
-                                                </>
-                                            ) : (
-                                                plan.cta?.label
-                                            )}
-                                        </button>
-                                    </div>
-                                </RevealOnScroll>
-                            );
-                        })}
+                    {/* Pricing Tiers Grid: Elevated Center Business Card + Balanced Side Cards */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-10 items-stretch">
+                        {pricingPlans.map((plan, index) => (
+                            <PricingTierCard
+                                key={plan.id}
+                                plan={plan}
+                                index={index}
+                                onSelect={handlePlanSelection}
+                            />
+                        ))}
                     </div>
                 </div>
             </section>

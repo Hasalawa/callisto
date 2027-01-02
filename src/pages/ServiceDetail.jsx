@@ -250,8 +250,8 @@ const FAQItem = ({ index, question, answer }) => {
                 </div>
                 <div
                     className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${isOpen
-                            ? 'bg-red-600/20 border-red-500/50 text-red-400 rotate-180'
-                            : 'bg-white/5 border-white/10 text-gray-400 group-hover:border-red-500/40 group-hover:text-white'
+                        ? 'bg-red-600/20 border-red-500/50 text-red-400 rotate-180'
+                        : 'bg-white/5 border-white/10 text-gray-400 group-hover:border-red-500/40 group-hover:text-white'
                         }`}
                 >
                     <ChevronDown size={16} />
@@ -440,6 +440,13 @@ const ServiceDetail = ({ serviceId, onBack, navigateTo }) => {
                 body: JSON.stringify({
                     ...formData,
                     email: formData.email.trim().toLowerCase(),
+                    source: 'service_detail',
+                    service_or_project: formData.service,
+                    metadata: {
+                        serviceId: service.id,
+                        pageServiceTitle: service.title,
+                        protocolCode: service.protocolCode || null,
+                    },
                 }),
             });
 
@@ -457,11 +464,16 @@ const ServiceDetail = ({ serviceId, onBack, navigateTo }) => {
                     setShowDeployModal(false);
                 }, 3000);
             } else {
-                throw new Error('Transmission failed');
+                const errData = await response.json().catch(() => null);
+                throw new Error(errData?.message || 'Transmission failed');
             }
-        } catch {
+        } catch (err) {
             setStatus('error');
-            setErrorMessage('Deployment transmission failed. Please verify connection and retry.');
+            setErrorMessage(
+                err?.message && err.message !== 'Transmission failed'
+                    ? err.message
+                    : 'Deployment transmission failed. Please verify connection and retry.'
+            );
         }
     };
 

@@ -5,31 +5,44 @@ import { SpotlightCard } from './Shared';
 
 // --- 1. CYBER SERVICE CARD ---
 export const CyberServiceCard = ({ icon: Icon, title, desc, index }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { margin: "-20% 0px -20% 0px", once: false });
+  const stepNumber = String(index + 1).padStart(2, '0');
 
   return (
-    <div ref={ref} className={`group relative h-full bg-neutral-900 border overflow-hidden transition-all duration-500 rounded-none md:rounded-tr-[3rem] md:rounded-bl-[3rem] ${isInView ? 'border-red-600/50' : 'border-white/10'} md:border-white/10 md:hover:border-red-600/50`}>
-      <div className={`absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] transition-opacity duration-500 ${isInView ? 'opacity-100' : 'opacity-0'} md:opacity-0 md:group-hover:opacity-100`}></div>
-      <div className={`absolute inset-0 bg-gradient-to-b from-red-900/0 transition-all duration-500 ${isInView ? 'via-red-900/5 to-red-900/10' : 'via-red-900/0 to-red-900/0'} md:via-red-900/0 md:to-red-900/0 md:group-hover:via-red-900/5 md:group-hover:to-red-900/10`}></div>
-      <div className={`absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 transition-colors duration-500 ${isInView ? 'border-red-600' : 'border-white/10'} md:border-white/10 md:group-hover:border-red-600`}></div>
-      <div className={`absolute bottom-0 right-0 w-8 h-8 border-r-2 border-b-2 transition-colors duration-500 ${isInView ? 'border-red-600' : 'border-white/10'} md:border-white/10 md:group-hover:border-red-600`}></div>
+    <div className="group relative h-full p-[1px] rounded-2xl bg-gradient-to-b from-white/15 via-white/[0.06] to-white/[0.02] hover:from-red-500/60 hover:via-orange-500/25 hover:to-white/5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] hover:shadow-[0_24px_65px_rgba(220,38,38,0.18)] transition-all duration-300 hover:-translate-y-1.5">
+      <div className="relative h-full rounded-[calc(1rem-1px)] p-7 sm:p-8 bg-gradient-to-b from-[#0f0f13]/95 via-[#0a0a0d]/96 to-[#060608]/98 backdrop-blur-2xl flex flex-col overflow-hidden">
+        {/* Top gradient hairline accent */}
+        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 group-hover:via-red-500/85 to-transparent transition-all duration-500" />
+        {/* Subtle hover engineering grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:20px_20px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        {/* Soft ambient corner glow on hover */}
+        <div className="absolute -top-16 -right-16 w-44 h-44 bg-gradient-to-br from-red-600/20 to-orange-500/12 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-      <div className="relative p-8 z-10 flex flex-col h-full">
-        <div className="flex justify-between items-start mb-8">
-          <div className={`w-14 h-14 border flex items-center justify-center transition-all duration-500 shadow-lg ${isInView ? 'bg-red-600 text-white border-red-500 shadow-red-600/20' : 'bg-white/5 border-white/10 text-red-600'} md:bg-white/5 md:text-red-600 md:border-white/10 md:group-hover:bg-red-600 md:group-hover:text-white md:group-hover:border-red-500 md:group-hover:shadow-red-600/20`}>
-            <Icon size={28} strokeWidth={1.5} />
+        {/* Header Row: Icon Badge + Service Index */}
+        <div className="relative z-10 flex items-center justify-between gap-3 mb-6">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600/15 to-orange-500/10 border border-red-500/25 flex items-center justify-center text-red-500 group-hover:from-red-600 group-hover:to-orange-600 group-hover:text-white group-hover:border-red-400/50 group-hover:shadow-[0_0_24px_rgba(220,38,38,0.55)] transition-all duration-300">
+            <Icon size={22} strokeWidth={1.75} />
           </div>
-          <span className={`font-mono text-xs transition-colors ${isInView ? 'text-red-500/50' : 'text-gray-700'} md:text-gray-700 md:group-hover:text-red-500/50`}>SYS_0{index + 1}</span>
+          <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-gray-500 group-hover:text-red-400 bg-white/[0.03] border border-white/[0.08] group-hover:border-red-500/35 px-3 py-1 rounded-full transition-colors">
+            SYS_{stepNumber}
+          </span>
         </div>
-        <h3 className={`text-2xl font-bold text-white mb-4 transition-transform duration-300 flex items-center gap-2 ${isInView ? 'translate-x-2' : 'translate-x-0'} md:translate-x-0 md:group-hover:translate-x-2`}>{title}</h3>
-        <p className={`text-gray-400 text-sm leading-relaxed mb-6 flex-1 border-l-2 pl-4 transition-colors ${isInView ? 'border-red-600/30' : 'border-white/5'} md:border-white/5 md:group-hover:border-red-600/30`}>{desc}</p>
-        <div className="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
-          <div className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${isInView ? 'text-white' : 'text-gray-500'} md:text-gray-500 md:group-hover:text-white`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${isInView ? 'bg-red-500 animate-ping' : 'bg-gray-600'} md:bg-gray-600 md:group-hover:bg-red-500 md:group-hover:animate-ping`}></span>
-            Online
+
+        {/* Title & High-Contrast Description */}
+        <h3 className="relative z-10 text-xl sm:text-[1.35rem] font-black tracking-tight text-white group-hover:text-red-50 transition-colors mb-3 leading-snug">
+          {title}
+        </h3>
+        <p className="relative z-10 text-sm sm:text-[15px] text-[#A1A1AA] group-hover:text-[#D1D5DB] leading-relaxed mb-7 flex-1 transition-colors">
+          {desc}
+        </p>
+
+        {/* Bottom Interactive Cue */}
+        <div className="relative z-10 flex items-center justify-between border-t border-white/[0.07] group-hover:border-red-500/25 pt-4 mt-auto transition-colors">
+          <span className="text-xs font-mono uppercase tracking-[0.16em] text-gray-400 group-hover:text-red-400 font-semibold transition-colors">
+            Explore Architecture
+          </span>
+          <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 group-hover:bg-gradient-to-br group-hover:from-red-600 group-hover:to-orange-600 group-hover:border-red-400/50 text-gray-400 group-hover:text-white flex items-center justify-center group-hover:shadow-[0_0_18px_rgba(220,38,38,0.45)] transition-all duration-300">
+            <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
-          <ArrowUpRight size={16} className={`transition-colors transform duration-300 ${isInView ? 'text-red-500 rotate-45' : 'text-gray-600'} md:text-gray-600 md:rotate-0 md:group-hover:text-red-500 md:group-hover:rotate-45`} />
         </div>
       </div>
     </div>
