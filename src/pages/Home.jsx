@@ -191,12 +191,13 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             </div>
 
             {/* --- STATS --- */}
-            <section className="pb-8 pt-16 md:py-20 px-4 sm:px-6 border-b border-white/5">
-                <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                    <Counter from={0} to={4} label="Projects" />
-                    <Counter from={0} to={1} label="Countries" />
-                    <Counter from={0} to={99} label="Satisfaction" />
-                    <Counter from={0} to={24} label="Support (Hrs)" />
+            <section className="py-12 md:py-16 px-4 sm:px-6 border-b border-white/5 relative overflow-hidden">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[180px] bg-red-600/[0.06] rounded-full blur-[110px] pointer-events-none" />
+                <div className="max-w-7xl mx-auto relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <Counter index={0} from={0} to={4} suffix="+" label="Projects" subtitle="Enterprise Shipped" />
+                    <Counter index={1} from={0} to={1} suffix="+" label="Countries" subtitle="Global Presence" />
+                    <Counter index={2} from={0} to={99} suffix="%" label="Satisfaction" subtitle="Client Rating" />
+                    <Counter index={3} from={0} to={24} suffix="/7" label="Support" subtitle="Always-On SLA" />
                 </div>
             </section>
 

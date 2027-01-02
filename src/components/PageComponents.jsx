@@ -403,22 +403,29 @@ export const TeamMember = ({ name, role, img }) => {
 }
 
 // --- 6. ANIMATED COUNTER ---
-export const Counter = ({ from, to, label }) => {
+export const Counter = ({
+  from = 0,
+  to,
+  suffix = "+",
+  label,
+  subtitle,
+  index = 0
+}) => {
   const cardRef = useRef(null);
   const [displayValue, setDisplayValue] = useState(from);
-  const isInView = useInView(cardRef, { once: false, amount: 0.15 });
+  const isInView = useInView(cardRef, { once: true, amount: 0.05 });
 
   useEffect(() => {
     if (!isInView) return;
 
     let animationFrameId = null;
     let startTime = null;
-    const duration = 1600;
+    const duration = 1500;
 
     const step = (timestamp) => {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
-      // Smooth ease-out cubic so both small (1, 4) and large (24, 99) targets animate cleanly
+      // Smooth ease-out cubic so both small (1, 4) and large (24, 99) targets land accurately
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplayValue(Math.round(from + (to - from) * eased));
 
@@ -439,18 +446,48 @@ export const Counter = ({ from, to, label }) => {
   }, [from, to, isInView]);
 
   return (
-    <div
+    <motion.div
       ref={cardRef}
-      className="flex flex-col items-center justify-center text-center px-3 py-8 sm:px-6 md:px-10 md:py-12 bg-neutral-900 border border-white/10 rounded-2xl hover:border-red-600 transition-colors duration-500 overflow-hidden"
+      initial={{ opacity: 0, y: 18 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+      transition={{ duration: 0.45, delay: index * 0.07, ease: "easeOut" }}
+      className="group relative flex flex-col items-center justify-center text-center px-4 py-6 sm:px-6 sm:py-7 rounded-2xl bg-gradient-to-b from-neutral-900/80 via-[#0a0a0c]/90 to-[#060608]/95 backdrop-blur-xl border border-white/10 hover:border-red-500/45 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(220,38,38,0.18)] overflow-hidden"
     >
-      <div className="text-4xl sm:text-5xl font-black text-white mb-2 flex justify-center items-baseline tabular-nums">
+      {/* Top gradient hairline accent */}
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 group-hover:via-red-500/80 to-transparent transition-all duration-500" />
+      {/* Subtle ambient glow on hover */}
+      <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-36 h-24 bg-gradient-to-r from-red-600/20 to-orange-500/15 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+      {/* Subtle corner index */}
+      <span className="absolute top-3 right-3.5 font-mono text-[10px] tracking-widest text-gray-600/80 group-hover:text-red-400/80 transition-colors select-none">
+        0{index + 1}
+      </span>
+
+      {/* Primary KPI numeral */}
+      <div className="relative z-10 text-4xl sm:text-5xl font-black tracking-tight text-white mb-3 flex items-baseline justify-center tabular-nums leading-none">
         <span>{displayValue}</span>
-        <span className="text-red-600">+</span>
+        {suffix && (
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 ml-0.5">
+            {suffix}
+          </span>
+        )}
       </div>
-      <div className="text-gray-400 text-[11px] sm:text-xs md:text-sm uppercase tracking-wider md:tracking-widest font-mono text-center w-full break-words leading-snug">
-        {label}
+
+      {/* Centered hairline divider */}
+      <div className="relative z-10 w-12 h-[1px] bg-gradient-to-r from-transparent via-white/25 group-hover:w-16 group-hover:via-red-500/80 to-transparent mb-3 transition-all duration-300" />
+
+      {/* High-contrast centered label & sub-label */}
+      <div className="relative z-10 flex flex-col items-center">
+        <div className="text-[#F3F4F6] group-hover:text-white text-xs sm:text-sm uppercase tracking-[0.18em] font-mono font-bold leading-snug transition-colors">
+          {label}
+        </div>
+        {subtitle && (
+          <div className="text-[#A1A1AA] group-hover:text-gray-300 text-xs sm:text-[13px] font-sans mt-1 leading-snug transition-colors">
+            {subtitle}
+          </div>
+        )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 
