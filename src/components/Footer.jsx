@@ -10,6 +10,7 @@ const SOLUTION_LINKS = [
     { label: 'Cloud Solutions', route: 'service-cloud-solutions' },
     { label: 'AI Integration', route: 'service-ai-solutions' },
     { label: 'UI/UX Design', route: 'service-ui-ux-design' },
+    { label: 'QA & Test Automation', route: 'service-qa-test-automation' },
 ];
 
 const Footer = ({ navigateTo }) => {

@@ -26,7 +26,7 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
 
     const navLinks = ['Services', 'Process', 'Projects', 'Pricing', 'Team', 'Contact'];
 
-    // Services Data (strictly the 6 core services featured on Home)
+    // Services Data (all 9 Core Services rendered in a 3x3 desktop grid)
     const services = homeCoreServices;
 
     // Contact Form States (Update this part)
@@ -49,6 +49,7 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
         "UI/UX Design & Prototyping",
         "E-Commerce Solutions",
         "Cloud Architecture & DevOps",
+        "QA & Test Automation",
         "Enterprise ERP/CRM Systems",
         "Software Maintenance & Support"
     ];

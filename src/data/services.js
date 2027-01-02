@@ -2,6 +2,8 @@ import {
     Accessibility,
     Activity,
     Boxes,
+    Bug,
+    ClipboardCheck,
     Cloud,
     Component,
     Container,
@@ -10,12 +12,14 @@ import {
     DollarSign,
     Eye,
     FileCode2,
+    FlaskConical,
     Gauge,
     GitBranch,
     Globe,
     Layers,
     LayoutGrid,
     Lock,
+    MonitorCheck,
     MousePointerClick,
     Network,
     Palette,
@@ -38,8 +42,8 @@ import {
  * Unified Core Services registry for Callisto Software Solution (Pvt) Ltd.
  *
  * `showOnHome: true` controls which services appear in the Home.jsx Core Services grid
- * (strictly preserving the original 6 core services on the landing page),
- * while all entries—including `cloud-solutions` and `ui-ux-design`—resolve seamlessly on the shared ServiceDetail page.
+ * (all 9 Core Services in a balanced 3x3 desktop grid), and all entries resolve seamlessly
+ * on the shared ServiceDetail page.
  */
 export const coreServices = [
     {
@@ -572,7 +576,7 @@ export const coreServices = [
     },
     {
         id: 'cloud-solutions',
-        showOnHome: false,
+        showOnHome: true,
         protocolCode: 'SYS_CLD_07',
         category: 'Cloud Infrastructure & DevOps',
         icon: Cloud,
@@ -682,7 +686,7 @@ export const coreServices = [
     },
     {
         id: 'ui-ux-design',
-        showOnHome: false,
+        showOnHome: true,
         protocolCode: 'SYS_UX_08',
         category: 'Product Design & Experience',
         icon: Palette,
@@ -788,10 +792,119 @@ export const coreServices = [
         clientQuote: 'Callisto completely reimagined our SaaS onboarding and dashboard UX—user task completion jumped immediately and our frontend team ships twice as fast with the new design system.',
         clientRole: 'Head of Product, FinTech Platform',
     },
+    {
+        id: 'qa-test-automation',
+        showOnHome: true,
+        protocolCode: 'SYS_QA_09',
+        category: 'Quality Engineering & Automation',
+        icon: FlaskConical,
+        title: 'QA & Test Automation',
+        tagline: 'Shift-left quality engineering, automated regression suites, and load-tested resilience for zero-defect production releases.',
+        desc: 'End-to-end test automation, API & load benchmarking, cross-browser/mobile QA, and CI/CD quality gates engineered for enterprise reliability.',
+        overview:
+            'Callisto Software Solution embeds shift-left quality engineering across your entire software delivery lifecycle. By combining deterministic Playwright and Cypress end-to-end suites, automated API contract verification, k6/JMeter load testing, and strict CI/CD release gates, we eliminate costly production regressions and let your engineering teams ship with total confidence.',
+        ctaLabel: 'INITIATE QA AUTOMATION',
+        stats: [
+            { label: 'Defect Catch Rate', val: '99.5%', detail: 'Pre-production detection' },
+            { label: 'Path Coverage', val: '95%+', detail: 'Critical user & API flows' },
+            { label: 'Regression Speed', val: '80%', detail: 'Faster parallel runs' },
+            { label: 'Release Confidence', val: 'Zero-Reg', detail: 'Automated CI quality gates' },
+        ],
+        capabilities: [
+            {
+                icon: FlaskConical,
+                title: 'End-to-End Test Automation',
+                desc: 'Deterministic, flake-resistant UI test suites with Playwright, Cypress, and Selenium covering critical authentication, checkout, and workflow journeys.',
+                tags: ['Playwright', 'Cypress', 'Selenium'],
+            },
+            {
+                icon: Workflow,
+                title: 'API & Integration Testing',
+                desc: 'Automated REST, GraphQL, and microservice contract verification validating payloads, status codes, auth boundaries, and database side effects.',
+                tags: ['Postman', 'Jest', 'Contract Tests'],
+            },
+            {
+                icon: Gauge,
+                title: 'Performance & Load Testing',
+                desc: 'Stress, spike, and soak benchmarking with k6 and Apache JMeter to expose memory leaks, query bottlenecks, and latency ceilings before launch.',
+                tags: ['k6', 'JMeter', 'Latency Profiling'],
+            },
+            {
+                icon: MonitorCheck,
+                title: 'Cross-Browser & Mobile App QA',
+                desc: 'Parallel validation across Chromium, WebKit, Firefox, and real iOS/Android devices using Appium to guarantee consistent behavior everywhere.',
+                tags: ['Appium', 'Cross-Browser', 'Mobile Matrix'],
+            },
+            {
+                icon: ShieldCheck,
+                title: 'Security & Regression Testing',
+                desc: 'Continuous regression suites paired with OWASP input-validation checks, auth-bypass testing, and edge-case boundary verification on every release.',
+                tags: ['Regression Packs', 'OWASP Checks', 'Edge Cases'],
+            },
+            {
+                icon: GitBranch,
+                title: 'CI/CD Test Pipeline Integration',
+                desc: 'Sharded parallel test execution wired into GitHub Actions with PR quality gates, video/trace failure artifacts, and instant Slack/Discord alerts.',
+                tags: ['GitHub Actions', 'Parallel Shards', 'Trace Artifacts'],
+            },
+        ],
+        deliverables: [
+            { title: 'QA Strategy & Risk-Based Test Plan', desc: 'Comprehensive test matrix prioritizing high-impact user journeys, SLAs, and release criteria.' },
+            { title: 'Automated E2E & API Test Suite', desc: 'Maintainable Page-Object / fixture-driven Playwright, Cypress, and Postman repositories.' },
+            { title: 'Performance & Load Benchmark Report', desc: 'k6/JMeter throughput curves, P95/P99 latency charts, and actionable scaling recommendations.' },
+            { title: 'CI/CD Quality Gate Workflows', desc: 'Automated pull-request and nightly regression pipelines with trace viewers and failure screenshots.' },
+            { title: 'Cross-Device Compatibility Matrix', desc: 'Verified sign-off across desktop browsers, responsive viewports, and iOS/Android devices.' },
+            { title: 'Defect Triage & Coverage Dashboards', desc: 'Executive QA metrics tracking flakiness, escape rate, and automated coverage trends.' },
+        ],
+        advantages: [
+            { icon: Bug, title: 'Shift-Left Defect Catching', desc: 'Catch breaking changes on every pull request—when fixes cost minutes instead of days.' },
+            { icon: Zap, title: 'Parallel CI Execution', desc: 'Sharded cloud runners cut multi-hour manual regression cycles down to minutes.' },
+            { icon: ClipboardCheck, title: 'Deterministic, Zero-Flake Suites', desc: 'Isolated test data, network stubs, and auto-retrying locators keep pipelines trustworthy.' },
+        ],
+        roadmap: [
+            { step: '01', title: 'QA Audit & Test Strategy', desc: 'Mapping critical user paths, defect hotspots, environments, and coverage targets.' },
+            { step: '02', title: 'Framework & Suite Engineering', desc: 'Building Playwright/Cypress E2E, Jest/Postman API, and Appium mobile test suites.' },
+            { step: '03', title: 'Load, Security & Cross-Device QA', desc: 'Executing k6/JMeter stress benchmarks, regression runs, and real-device validation.' },
+            { step: '04', title: 'CI/CD Gates & Continuous QA', desc: 'Integrating parallel GitHub Actions gates, trace reporting, and ongoing maintenance.' },
+        ],
+        tech: [
+            { name: 'Playwright', category: 'E2E Automation' },
+            { name: 'Cypress', category: 'Web Testing' },
+            { name: 'Selenium', category: 'Browser Grid' },
+            { name: 'Postman', category: 'API Testing' },
+            { name: 'JMeter', category: 'Load Testing' },
+            { name: 'k6', category: 'Performance' },
+            { name: 'Jest', category: 'Unit & Integration' },
+            { name: 'Appium', category: 'Mobile QA' },
+            { name: 'GitHub Actions', category: 'CI/CD Pipelines' },
+        ],
+        codeFilename: 'release_gate.spec.ts',
+        codeSnippet: `test('critical checkout flow stays regression-free', async ({ page }) => {\n  await page.goto('/checkout');\n  await expect(page.getByRole('button', { name: 'Deploy' })).toBeEnabled();\n  await api.assertP95Latency('<120ms');\n  await ci.enforceCoverage({ criticalPaths: '>=95%' });\n});`,
+        faqs: [
+            {
+                q: 'How does Callisto prevent flaky automated tests from slowing down deployments?',
+                a: 'We engineer suites around deterministic fixtures, isolated test accounts, Playwright auto-waiting locators, and API-level state seeding instead of brittle sleeps. Every failure captures full DOM traces, network logs, and video replays so engineers resolve root causes in minutes.',
+            },
+            {
+                q: 'Can you integrate test automation into our existing GitHub Actions or CI/CD pipeline?',
+                a: 'Yes. We wire smoke and API suites to run on every pull request with parallel sharding, while full cross-browser, mobile, and k6 performance packs run automatically on staging releases and nightly schedules—blocking broken builds before they reach production.',
+            },
+            {
+                q: 'Do you test both web applications and native/cross-platform mobile apps?',
+                a: 'Absolutely. We pair Playwright and Cypress for modern web apps with Appium for Android and iOS testing, alongside Postman, Jest, k6, and JMeter to validate backend APIs and peak traffic resilience end to end.',
+            },
+            {
+                q: 'When is the best time to introduce QA & Test Automation in a project?',
+                a: 'We recommend a shift-left approach—embedding QA during architecture and early sprint development—so every feature ships with automated tests. For mature products, we start by automating your highest-risk revenue and authentication flows to deliver immediate regression protection.',
+            },
+        ],
+        clientQuote: 'Callisto automated 95% of our critical regression flows in Playwright and k6, cutting release verification from three days to twelve minutes with zero production escapes.',
+        clientRole: 'VP of Engineering, Enterprise Commerce',
+    },
 ];
 
 /**
- * Only the original 6 Core Services displayed on Home.jsx.
+ * Core Services displayed on Home.jsx (all 9 Core Services in a balanced 3x3 grid).
  */
 export const homeCoreServices = coreServices.filter((service) => service.showOnHome);
 
