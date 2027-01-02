@@ -455,7 +455,7 @@ const LiveThreatLog = ({ threats, now }) => {
 };
 
 // --- MAIN PLATFORM PAGE ---
-const PlatformPage = ({ onBack }) => {
+const PlatformPage = ({ onBack, navigateTo }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [loading, setLoading] = useState(true);
     const { metrics, latency } = useServerMetrics();
@@ -593,7 +593,7 @@ const PlatformPage = ({ onBack }) => {
 
             </div>
 
-            <Footer />
+            <Footer navigateTo={navigateTo} />
 
             <style jsx>{`
                 @keyframes scan { 0% { top: -10%; opacity: 0; } 50% { opacity: 1; } 100% { top: 110%; opacity: 0; } }

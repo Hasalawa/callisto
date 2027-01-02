@@ -107,7 +107,7 @@ const App = () => {
   // Handle Navigation
   const handleNavigation = (destination) => {
     setIsHovering(false);
-    // Check if destination starts with 'service-' (e.g., service-web-systems)
+    // Check if destination starts with 'service-' (e.g., service-web-systems, service-cloud-solutions)
     if (destination.startsWith('service-')) {
       const serviceId = destination.replace('service-', '');
       setCurrentServiceId(serviceId);
@@ -119,6 +119,7 @@ const App = () => {
     } else {
       setCurrentPage(destination);
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Keep this below all hooks (hooks must run before any early return).
@@ -153,9 +154,9 @@ const App = () => {
       <motion.div className="fixed top-0 left-0 bottom-0 w-1 bg-red-600 origin-top z-50 shadow-[0_0_15px_rgba(220,38,38,0.8)] hidden md:block" style={{ scaleY }} />
 
       {currentPage === 'home' && <Home navigateTo={handleNavigation} setIsHovering={setIsHovering} />}
-      {currentPage === 'platform' && <PlatformPage onBack={() => setCurrentPage('home')} />}
-      {currentPage === 'service-detail' && <ServiceDetail serviceId={currentServiceId} onBack={() => setCurrentPage('home')} />}
-      {currentPage === 'project-detail' && <ProjectDetail projectId={currentProjectId} onBack={() => setCurrentPage('home')} />}
+      {currentPage === 'platform' && <PlatformPage onBack={() => handleNavigation('home')} navigateTo={handleNavigation} />}
+      {currentPage === 'service-detail' && <ServiceDetail serviceId={currentServiceId} onBack={() => handleNavigation('home')} navigateTo={handleNavigation} />}
+      {currentPage === 'project-detail' && <ProjectDetail projectId={currentProjectId} onBack={() => handleNavigation('home')} navigateTo={handleNavigation} />}
     </>
   );
 };

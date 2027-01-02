@@ -19,51 +19,15 @@ import thusharaImg from '../assets/team/thushara.jpg';
 import prasannaImg from '../assets/team/prasanna.jpg';
 import krishanImg from '../assets/team/krishan.jpg';
 import { pricingPlans } from '../data/pricing';
+import { homeCoreServices } from '../data/services';
 
 const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const navLinks = ['Services', 'Process', 'Projects', 'Pricing', 'Team', 'Contact'];
 
-    // Services Data
-    const services = [
-        {
-            id: 'web-systems',
-            icon: Globe,
-            title: "Enterprise Web Systems",
-            desc: "High-performance, scalable web platforms built with React.js, Laravel, and Java architectures for complex business needs."
-        },
-        {
-            id: 'mobile-apps',
-            icon: Smartphone,
-            title: "Next-Gen Mobile Apps",
-            desc: "Seamless cross-platform and native Android experiences using React Native to ensure dominance in the mobile market."
-        },
-        {
-            id: 'custom-soft',
-            icon: Terminal,
-            title: "Custom Software & Desktop",
-            desc: "Robust Java-based desktop applications and tailored software solutions engineered to automate your unique business logic."
-        },
-        {
-            id: 'iot-solutions',
-            icon: Wifi,
-            title: "Industrial IoT Solutions",
-            desc: "Bridging hardware and cloud ecosystems for real-time remote monitoring, smart control, and data-driven connectivity."
-        },
-        {
-            id: 'ai-solutions',
-            icon: Cpu,
-            title: "AI & Machine Learning",
-            desc: "Integrating intelligent algorithms to transform raw data into predictive insights and automated decision-making systems."
-        },
-        {
-            id: 'cyber-security',
-            icon: Shield,
-            title: "Cyber Security",
-            desc: "Military-grade vulnerability assessment, penetration testing, and digital fortification to protect your sensitive data."
-        }
-    ];
+    // Services Data (strictly the 6 core services featured on Home)
+    const services = homeCoreServices;
 
     // Contact Form States (Update this part)
     const [formData, setFormData] = useState({
@@ -753,7 +717,7 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
                 </div>
             </section>
 
-            <Footer />
+            <Footer navigateTo={navigateTo} />
         </div>
     );
 }

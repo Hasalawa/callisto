@@ -86,7 +86,7 @@ const ImageCarousel = ({ images, accentColor }) => {
     );
 };
 
-const ProjectDetail = ({ projectId, onBack }) => {
+const ProjectDetail = ({ projectId, onBack, navigateTo }) => {
     const [loading, setLoading] = useState(true);
     const { scrollYProgress } = useScroll();
     const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
@@ -894,7 +894,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
                 </motion.div>
 
             </div>
-            <Footer />
+            <Footer navigateTo={navigateTo} />
         </div>
     );
 };
