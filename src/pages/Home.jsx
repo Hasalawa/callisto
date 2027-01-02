@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Shield, Globe, Database, Smartphone, Cpu, Send, MapPin, Phone, Mail, Terminal, Wifi } from 'lucide-react';
+import { ArrowUpRight, Shield, Globe, Database, Smartphone, Cpu, Send, MapPin, Phone, Mail, Terminal, Wifi, User, Building2, ChevronDown, ShieldCheck, CheckCircle2, AlertCircle, Loader2, MessageSquare, Lock } from 'lucide-react';
 import { ParticleBackground, RevealOnScroll, HackerText, HeroGraphic, AccordionItem } from '../components/Shared';
 import { CyberServiceCard, ThreeDCarousel, InfiniteLogos, ProcessStep, TeamMember, Counter, PricingCard } from '../components/PageComponents';
 import Navbar from '../components/Navbar';
@@ -20,6 +20,7 @@ import prasannaImg from '../assets/team/prasanna.jpg';
 import krishanImg from '../assets/team/krishan.jpg';
 import { pricingPlans } from '../data/pricing';
 import { homeCoreServices } from '../data/services';
+import { validateNewsletterEmail } from '../utils/emailValidation';
 
 const Home = ({ navigateTo, setIsHovering = () => { } }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -58,32 +59,6 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const validateEmail = (email) => {
-        // මූලික Email Format එක (text@text.text) පරීක්ෂා කිරීම
-        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const isValidFormat = re.test(String(email).toLowerCase());
-
-        if (!isValidFormat) return false;
-
-        // ගොඩක් අය අතින් වැරදෙන (Typos) ඩොමේන් ලිස්ට් එක
-        const typoDomains = [
-            'gail.com', 'gamil.com', 'gnail.com', 'gmaill.com', 'gmail.con', 'gmai.com',
-            'yaho.com', 'yahhoo.com', 'yhoo.com',
-            'outlok.com', 'outlook.con', 'hotmal.com'
-        ];
-
-        // Email එකෙන් '@' එකට පස්සේ තියෙන කොටස (Domain) වෙන් කරගැනීම
-        const domain = email.split('@')[1].toLowerCase();
-
-        // ඒ Domain එක වැරදි ලිස්ට් එකේ තියෙනවද කියලා බැලීම
-        if (typoDomains.includes(domain)) {
-            return false;
-        }
-
-        return true;
-    };
-
-    // handleSubmit function eka update karanna
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -94,10 +69,11 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             return;
         }
 
-        // 2. Validate Email
-        if (!validateEmail(formData.email)) {
+        // 2. Strict email format & common domain typo validation
+        const emailValidation = validateNewsletterEmail(formData.email);
+        if (!emailValidation.valid) {
             setStatus('error');
-            setErrorMessage('Please enter a valid email address.');
+            setErrorMessage(emailValidation.message);
             return;
         }
 
@@ -106,16 +82,19 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
         setShowConfirm(true);
     };
 
-    // New function to actually send the email after confirmation
+    // Send the inquiry after email confirmation
     const confirmAndSend = async () => {
-        setShowConfirm(false); // Hide the confirmation box
+        setShowConfirm(false);
         setStatus('loading');
 
         try {
             const response = await fetch('/api/contact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData)
+                body: JSON.stringify({
+                    ...formData,
+                    email: formData.email.trim().toLowerCase(),
+                })
             });
 
             if (response.ok) {
@@ -125,7 +104,7 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             } else {
                 throw new Error('Failed to send');
             }
-        } catch (error) {
+        } catch {
             setStatus('error');
             setErrorMessage('Failed to send the message. Please try again later.');
         }
@@ -519,201 +498,323 @@ const Home = ({ navigateTo, setIsHovering = () => { } }) => {
             </section>
 
             {/* --- CONTACT SECTION --- */}
-            <section className="py-24 bg-[#050505] relative z-10" id="contact">
-                <div className="max-w-7xl mx-auto px-6">
+            <section className="py-24 md:py-32 bg-[#050505] relative z-10 overflow-hidden border-t border-white/5" id="contact">
+                {/* Ambient background depth glows */}
+                <div className="absolute -top-24 -left-24 w-[460px] h-[460px] bg-red-600/[0.07] rounded-full blur-[140px] pointer-events-none" />
+                <div className="absolute -bottom-24 -right-24 w-[420px] h-[420px] bg-orange-600/[0.06] rounded-full blur-[140px] pointer-events-none" />
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
 
-                        {/* Left Side: Contact Details */}
-                        <div className="order-1 pr-0 lg:pr-10">
-                            <h2 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter mb-2 leading-tight">
-                                READY TO <br />
-                                <span className="text-red-600">START?</span>
-                            </h2>
-                            <p className="text-gray-400 text-lg mt-6 mb-12 max-w-lg leading-relaxed">
-                                Reach out to us for a consultation. Whether it's a new project or a security audit, we are here to help.
-                            </p>
-
-                            <div className="space-y-8">
-                                {/* Phone */}
-                                <div className="flex items-center gap-6">
-                                    <div className="w-16 h-16 rounded-full bg-[#111111] border border-white/5 flex items-center justify-center shrink-0">
-                                        <Phone className="text-red-500" size={24} />
-                                    </div>
-                                    <div>
-                                        <p className="text-gray-500 text-sm mb-1">Call Us</p>
-                                        <p className="text-white font-bold text-xl">+94 74 072 9268</p>
-                                    </div>
+                        {/* Left Column: Info & Direct Contacts */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 24 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{ duration: 0.55, ease: 'easeOut' }}
+                            className="lg:col-span-5 flex flex-col justify-between gap-8 lg:h-full"
+                        >
+                            <div>
+                                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 mb-6">
+                                    <span className="relative flex h-2 w-2">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                                    </span>
+                                    <span className="text-[11px] font-mono text-gray-300 uppercase tracking-[0.2em]">
+                                        /// DIRECT CHANNEL · ALWAYS-ON
+                                    </span>
                                 </div>
+
+                                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white uppercase tracking-tighter leading-[1.03]">
+                                    READY TO <br />
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-red-600">
+                                        START?
+                                    </span>
+                                </h2>
+
+                                <p className="text-gray-400 text-base sm:text-lg mt-5 max-w-md leading-relaxed">
+                                    Reach out to us for a consultation. Whether it&apos;s a new enterprise platform, cloud architecture, or a security audit, our engineering squad is ready to help—with{' '}
+                                    <span className="text-gray-200 font-medium">NDA-protected reviews</span> and{' '}
+                                    <span className="text-gray-200 font-medium">guaranteed responses in under 24 hours</span>.
+                                </p>
+                            </div>
+
+                            {/* Direct Contact Glassmorphic Cards */}
+                            <div className="space-y-3.5">
+                                {/* Phone */}
+                                <a
+                                    href="tel:+94740729268"
+                                    className="group flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-neutral-950/75 backdrop-blur-xl border border-white/10 hover:border-red-500/45 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_35px_rgba(220,38,38,0.12)]"
+                                >
+                                    <div className="flex items-center gap-4 min-w-0">
+                                        <div className="w-12 h-12 rounded-xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 shrink-0 group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(220,38,38,0.45)] transition-all duration-300">
+                                            <Phone size={20} />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-gray-400 mb-0.5">Call Us</p>
+                                            <p className="text-white font-bold text-base sm:text-lg tracking-tight group-hover:text-red-100 transition-colors">
+                                                +94 74 072 9268
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <ArrowUpRight size={17} className="text-gray-600 group-hover:text-red-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                                </a>
 
                                 {/* Email */}
-                                <div className="flex items-center gap-6">
-                                    <div className="w-16 h-16 rounded-full bg-[#111111] border border-white/5 flex items-center justify-center shrink-0">
-                                        <Mail className="text-red-500" size={24} />
+                                <a
+                                    href="mailto:callistosoftwaresolution@gmail.com"
+                                    className="group flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-neutral-950/75 backdrop-blur-xl border border-white/10 hover:border-red-500/45 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_35px_rgba(220,38,38,0.12)]"
+                                >
+                                    <div className="flex items-center gap-4 min-w-0">
+                                        <div className="w-12 h-12 rounded-xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 shrink-0 group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(220,38,38,0.45)] transition-all duration-300">
+                                            <Mail size={20} />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-gray-400 mb-0.5">Email Us</p>
+                                            <p className="text-white font-bold text-sm sm:text-base tracking-tight break-all sm:break-normal group-hover:text-red-100 transition-colors">
+                                                callistosoftwaresolution@gmail.com
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-gray-500 text-sm mb-1">Email Us</p>
-                                        <p className="text-white font-bold text-xl">callistosoftwaresolution@gmail.com</p>
-                                    </div>
-                                </div>
+                                    <ArrowUpRight size={17} className="text-gray-600 group-hover:text-red-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                                </a>
 
                                 {/* Location */}
-                                <div className="flex items-center gap-6">
-                                    <div className="w-16 h-16 rounded-full bg-[#111111] border border-white/5 flex items-center justify-center shrink-0">
-                                        <MapPin className="text-red-500" size={24} />
+                                <div className="group flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-neutral-950/75 backdrop-blur-xl border border-white/10 hover:border-red-500/35 transition-all duration-300">
+                                    <div className="w-12 h-12 rounded-xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 shrink-0 group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(220,38,38,0.45)] transition-all duration-300">
+                                        <MapPin size={20} />
                                     </div>
-                                    <div>
-                                        <p className="text-gray-500 text-sm mb-1">Visit Us</p>
-                                        <p className="text-white font-bold text-xl">Matara, Sri Lanka</p>
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-gray-400 mb-0.5">Visit Us</p>
+                                        <p className="text-white font-bold text-base sm:text-lg tracking-tight">Matara, Sri Lanka</p>
+                                        <p className="text-xs text-gray-500 mt-0.5">GMT+5:30 · Partnering with clients globally</p>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        {/* Right Side: Contact Form */}
-                        <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/10 p-8 md:p-10 rounded-[2rem] shadow-2xl relative overflow-hidden order-2">
-                            {/* Background glow effect */}
-                            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-50"></div>
+                        {/* Right Column: Elevated Glassmorphic Form Container */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 24 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
+                            className="lg:col-span-7 flex flex-col lg:h-full"
+                        >
+                            <div className="flex-1 flex flex-col h-full p-[1px] rounded-[2rem] bg-gradient-to-b from-red-500/40 via-white/10 to-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.75)]">
+                                <div className="flex-1 flex flex-col h-full bg-gradient-to-b from-[#0e0e11]/95 via-[#09090b]/95 to-[#060608]/98 backdrop-blur-2xl p-6 sm:p-8 lg:p-10 rounded-[calc(2rem-1px)] relative overflow-hidden">
+                                    {/* Top glowing accent hairline & soft corner glow */}
+                                    <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-red-500/80 to-transparent" />
+                                    <div className="absolute -top-28 -right-28 w-72 h-72 bg-gradient-to-br from-red-600/15 to-orange-500/10 rounded-full blur-[90px] pointer-events-none" />
 
-                            {/* --- EMAIL CONFIRMATION OVERLAY --- */}
-                            <AnimatePresence>
-                                {showConfirm && (
-                                    <motion.div
-                                        initial={{ opacity: 0, scale: 0.95 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.95 }}
-                                        className="absolute inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/95 backdrop-blur-md rounded-[2rem]"
-                                    >
-                                        <div className="text-center p-8 border border-white/10 rounded-2xl bg-black/60 shadow-[0_0_30px_rgba(220,38,38,0.15)] mx-6">
-                                            <div className="w-16 h-16 bg-red-900/20 border border-red-500/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                                                <Mail className="text-red-500" size={28} />
+                                    {/* Form Header */}
+                                    <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-7 border-b border-white/[0.07] relative z-10">
+                                        <div>
+                                            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-red-400 block mb-1">
+                                                /// PROJECT INQUIRY
+                                            </span>
+                                            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                                                Send Us a Message
+                                            </h3>
+                                        </div>
+                                        <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-gray-400 bg-white/[0.04] border border-white/10 px-3 py-1.5 rounded-full">
+                                            <Lock size={11} className="text-red-500" />
+                                            Encrypted
+                                        </span>
+                                    </div>
+
+                                    {/* --- EMAIL CONFIRMATION OVERLAY --- */}
+                                    <AnimatePresence>
+                                        {showConfirm && (
+                                            <motion.div
+                                                initial={{ opacity: 0, scale: 0.96 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={{ opacity: 0, scale: 0.96 }}
+                                                transition={{ duration: 0.2 }}
+                                                className="absolute inset-0 z-50 flex items-center justify-center bg-[#070709]/95 backdrop-blur-xl rounded-[calc(2rem-1px)] p-6"
+                                            >
+                                                <div className="text-center p-7 sm:p-8 border border-red-500/30 rounded-3xl bg-[#0b0b0e]/95 shadow-[0_0_50px_rgba(220,38,38,0.2)] max-w-md w-full relative overflow-hidden">
+                                                    <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-red-500 to-transparent" />
+                                                    <div className="w-14 h-14 bg-red-600/15 border border-red-500/35 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-[0_0_25px_rgba(220,38,38,0.3)]">
+                                                        <ShieldCheck className="text-red-500" size={28} />
+                                                    </div>
+                                                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mb-2">Confirm Email</h3>
+                                                    <p className="text-gray-400 mb-6 text-sm leading-relaxed">
+                                                        Is the entered email address correct? Our team will reply here:
+                                                        <br />
+                                                        <span className="text-red-400 font-mono font-bold text-sm bg-red-950/50 border border-red-500/30 px-3.5 py-1.5 rounded-lg inline-block mt-3 tracking-wide break-all">
+                                                            {formData.email.trim()}
+                                                        </span>
+                                                    </p>
+                                                    <div className="flex gap-3 justify-center">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowConfirm(false)}
+                                                            className="px-5 py-2.5 rounded-xl border border-white/15 bg-white/[0.03] text-gray-300 hover:bg-white/[0.08] hover:text-white transition-all font-mono text-xs uppercase tracking-wider"
+                                                        >
+                                                            NO, EDIT
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={confirmAndSend}
+                                                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold transition-all shadow-[0_0_20px_rgba(220,38,38,0.45)] font-mono text-xs uppercase tracking-wider flex items-center gap-2"
+                                                        >
+                                                            <Send size={13} /> YES, SEND
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+
+                                    <form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col gap-5 relative z-10">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                            {/* Name */}
+                                            <div className="flex flex-col space-y-2">
+                                                <label className="text-xs font-mono text-gray-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                                                    <User size={13} className="text-red-500" /> Name
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    name="name"
+                                                    value={formData.name}
+                                                    onChange={handleChange}
+                                                    className="bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:bg-black/60 focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+                                                    placeholder="John Doe"
+                                                />
                                             </div>
-                                            <h3 className="text-2xl font-bold text-white mb-2">Confirm Email</h3>
-                                            <p className="text-gray-400 mb-6 font-mono text-sm leading-relaxed">
-                                                Is the entered email correct?<br />
-                                                <span className="text-red-500 font-bold text-base bg-red-900/10 px-3 py-1 rounded-md inline-block mt-2 tracking-wide">{formData.email}</span>
-                                            </p>
-                                            <div className="flex gap-4 justify-center">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowConfirm(false)}
-                                                    className="px-6 py-2.5 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 transition-all font-mono text-sm"
-                                                >
-                                                    NO, EDIT
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={confirmAndSend}
-                                                    className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition-all shadow-[0_0_15px_rgba(220,38,38,0.4)] font-mono text-sm"
-                                                >
-                                                    YES, SEND
-                                                </button>
+
+                                            {/* Company (Optional) */}
+                                            <div className="flex flex-col space-y-2">
+                                                <label className="text-xs font-mono text-gray-300 uppercase tracking-[0.14em] flex items-center justify-between gap-2">
+                                                    <span className="flex items-center gap-2">
+                                                        <Building2 size={13} className="text-red-500" /> Company
+                                                    </span>
+                                                    <span className="text-[10px] font-mono text-gray-500 normal-case tracking-normal">
+                                                        (Optional)
+                                                    </span>
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    name="company"
+                                                    value={formData.company}
+                                                    onChange={handleChange}
+                                                    className="bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:bg-black/60 focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+                                                    placeholder="Company Inc. (Optional)"
+                                                />
                                             </div>
                                         </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
 
-                            <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Name */}
-                                    <div className="flex flex-col space-y-2">
-                                        <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Name</label>
-                                        <input
-                                            type="text"
-                                            name="name"
-                                            value={formData.name}
-                                            onChange={handleChange}
-                                            className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all"
-                                            placeholder="John Doe"
-                                        />
-                                    </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                            {/* Email */}
+                                            <div className="flex flex-col space-y-2">
+                                                <label className="text-xs font-mono text-gray-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                                                    <Mail size={13} className="text-red-500" /> Email Address
+                                                </label>
+                                                <input
+                                                    type="email"
+                                                    name="email"
+                                                    value={formData.email}
+                                                    onChange={handleChange}
+                                                    className="bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:bg-black/60 focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+                                                    placeholder="john@company.com"
+                                                />
+                                            </div>
 
-                                    {/* Company (Optional) */}
-                                    <div className="flex flex-col space-y-2">
-                                        <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Company (Optional)</label>
-                                        <input
-                                            type="text"
-                                            name="company"
-                                            value={formData.company}
-                                            onChange={handleChange}
-                                            className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all"
-                                            placeholder="Company Inc. (Optional)"
-                                        />
-                                    </div>
+                                            {/* Service Dropdown */}
+                                            <div className="flex flex-col space-y-2">
+                                                <label className="text-xs font-mono text-gray-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                                                    <Terminal size={13} className="text-red-500" /> Service
+                                                </label>
+                                                <div className="relative">
+                                                    <select
+                                                        name="service"
+                                                        value={formData.service}
+                                                        onChange={handleChange}
+                                                        className={`w-full bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 rounded-xl pl-4 pr-10 py-3.5 text-sm focus:outline-none focus:bg-black/60 focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 appearance-none cursor-pointer ${formData.service ? 'text-white' : 'text-gray-500'}`}
+                                                    >
+                                                        <option value="" disabled className="bg-[#0a0a0a] text-gray-500">Select a Service...</option>
+                                                        {servicesList.map((srv, idx) => (
+                                                            <option key={idx} value={srv} className="bg-[#0a0a0a] text-white">{srv}</option>
+                                                        ))}
+                                                    </select>
+                                                    <ChevronDown size={16} className="text-gray-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Message */}
+                                        <div className="flex-1 flex flex-col space-y-2">
+                                            <label className="text-xs font-mono text-gray-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                                                <MessageSquare size={13} className="text-red-500" /> Tell us about your project
+                                            </label>
+                                            <textarea
+                                                name="message"
+                                                value={formData.message}
+                                                onChange={handleChange}
+                                                rows="4"
+                                                className="flex-1 min-h-[120px] bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:bg-black/60 focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 resize-none leading-relaxed"
+                                                placeholder="Describe your requirements, goals, and target timeline..."
+                                            />
+                                        </div>
+
+                                        {/* Inline Error & Success Messages */}
+                                        <AnimatePresence mode="wait">
+                                            {status === 'error' && (
+                                                <motion.div
+                                                    key="contact-error"
+                                                    initial={{ opacity: 0, y: -8 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -8 }}
+                                                    role="alert"
+                                                    className="p-3.5 bg-red-950/45 border border-red-500/40 rounded-xl text-red-300 text-xs sm:text-sm font-mono flex items-center gap-3"
+                                                >
+                                                    <AlertCircle size={16} className="text-red-500 shrink-0" />
+                                                    <span>{errorMessage}</span>
+                                                </motion.div>
+                                            )}
+                                            {status === 'success' && (
+                                                <motion.div
+                                                    key="contact-success"
+                                                    initial={{ opacity: 0, y: -8 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -8 }}
+                                                    role="status"
+                                                    className="p-3.5 bg-emerald-950/40 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs sm:text-sm font-mono flex items-center gap-3"
+                                                >
+                                                    <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                                                    <span>Transmission completed. We will contact you shortly.</span>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+
+                                        {/* Submit Button */}
+                                        <div className="pt-2 mt-auto">
+                                            <button
+                                                type="submit"
+                                                disabled={status === 'loading'}
+                                                className={`w-full group relative px-10 py-4 bg-gradient-to-r from-red-600 via-red-600 to-orange-600 hover:from-red-500 hover:via-red-600 hover:to-orange-500 text-white font-black tracking-[0.2em] text-xs sm:text-sm rounded-xl overflow-hidden transition-all duration-300 shadow-[0_10px_35px_rgba(220,38,38,0.35)] hover:shadow-[0_16px_45px_rgba(220,38,38,0.55)] hover:-translate-y-0.5 active:translate-y-0 ring-1 ring-red-400/30 ${status === 'loading' ? 'opacity-75 cursor-wait hover:translate-y-0' : ''}`}
+                                            >
+                                                <span className="relative z-10 flex items-center justify-center gap-2.5">
+                                                    {status === 'loading' ? (
+                                                        <>
+                                                            <Loader2 size={17} className="animate-spin" />
+                                                            TRANSMITTING...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Send size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                                            SEND MESSAGE
+                                                        </>
+                                                    )}
+                                                </span>
+                                                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full ease-in-out" />
+                                            </button>
+                                        </div>
+                                    </form>
                                 </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Email */}
-                                    <div className="flex flex-col space-y-2">
-                                        <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Email Address</label>
-                                        <input
-                                            type="email"
-                                            name="email"
-                                            value={formData.email}
-                                            onChange={handleChange}
-                                            className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all"
-                                            placeholder="john@example.com"
-                                        />
-                                    </div>
-
-                                    {/* Service Dropdown */}
-                                    <div className="flex flex-col space-y-2">
-                                        <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Service</label>
-                                        <select
-                                            name="service"
-                                            value={formData.service}
-                                            onChange={handleChange}
-                                            className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all appearance-none cursor-pointer"
-                                        >
-                                            <option value="" disabled className="text-gray-500">Select a Service...</option>
-                                            {servicesList.map((srv, idx) => (
-                                                <option key={idx} value={srv} className="bg-[#0a0a0a]">{srv}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                {/* Message */}
-                                <div className="flex flex-col space-y-2">
-                                    <label className="text-xs font-mono text-gray-500 uppercase tracking-widest">Tell us about your project</label>
-                                    <textarea
-                                        name="message"
-                                        value={formData.message}
-                                        onChange={handleChange}
-                                        rows="5"
-                                        className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all resize-none"
-                                        placeholder="Describe your requirements, goals, and timeline..."
-                                    ></textarea>
-                                </div>
-
-                                {/* Error & Success Messages */}
-                                {status === 'error' && (
-                                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="p-3 bg-red-900/20 border border-red-500/30 rounded-lg text-red-400 text-sm font-mono text-center">
-                                        ERROR: {errorMessage}
-                                    </motion.div>
-                                )}
-                                {status === 'success' && (
-                                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="p-3 bg-green-900/20 border border-green-500/30 rounded-lg text-green-400 text-sm font-mono text-center">
-                                        SUCCESS: Transmission completed. We will contact you shortly.
-                                    </motion.div>
-                                )}
-
-                                {/* Submit Button */}
-                                <div className="pt-4">
-                                    <button
-                                        type="submit"
-                                        disabled={status === 'loading'}
-                                        className={`w-full group relative px-12 py-4 bg-gradient-to-r from-red-600 to-red-800 text-white font-black tracking-widest text-sm rounded-xl overflow-hidden transition-all shadow-[0_0_20px_rgba(220,38,38,0.3)] hover:shadow-[0_0_40px_rgba(220,38,38,0.5)] ${status === 'loading' ? 'opacity-75 cursor-wait' : ''}`}
-                                    >
-                                        <span className="relative z-10 flex items-center justify-center gap-3">
-                                            {status === 'loading' ? 'TRANSMITTING...' : 'SEND MESSAGE'}
-                                        </span>
-                                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full ease-in-out"></div>
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                            </div>
+                        </motion.div>
 
                     </div>
                 </div>
