@@ -3,7 +3,17 @@ import { motion } from 'framer-motion';
 import { Facebook, Youtube, Instagram, Linkedin, Mail, Phone, MapPin, ArrowRight, Globe, ShieldCheck } from 'lucide-react';
 import { validateNewsletterEmail } from '../utils/emailValidation';
 
-const Footer = () => {
+const SOLUTION_LINKS = [
+    { label: 'Web Development', route: 'service-web-systems' },
+    { label: 'Mobile Applications', route: 'service-mobile-apps' },
+    { label: 'Cyber Security', route: 'service-cyber-security' },
+    { label: 'Cloud Solutions', route: 'service-cloud-solutions' },
+    { label: 'AI Integration', route: 'service-ai-solutions' },
+    { label: 'UI/UX Design', route: 'service-ui-ux-design' },
+    { label: 'QA & Test Automation', route: 'service-qa-test-automation' },
+];
+
+const Footer = ({ navigateTo }) => {
     const [email, setEmail] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [feedback, setFeedback] = useState({ type: '', message: '' });
@@ -206,11 +216,21 @@ const Footer = () => {
                             Solutions
                         </h3>
                         <ul className="space-y-4">
-                            {['Web Development', 'Mobile Applications', 'Cyber Security', 'Cloud Solutions', 'AI Integration', 'UI/UX Design'].map((item) => (
-                                <li key={item}>
-                                    <a href="#" className="text-gray-400 hover:text-red-500 transition-all duration-300 text-sm flex items-center gap-2 group">
+                            {SOLUTION_LINKS.map((item) => (
+                                <li key={item.label}>
+                                    <a
+                                        href={item.route ? `#${item.route}` : '#'}
+                                        onClick={(e) => {
+                                            if (item.route && typeof navigateTo === 'function') {
+                                                e.preventDefault();
+                                                navigateTo(item.route);
+                                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                                            }
+                                        }}
+                                        className="text-gray-400 hover:text-red-500 transition-all duration-300 text-sm flex items-center gap-2 group"
+                                    >
                                         <ArrowRight size={12} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all" />
-                                        {item}
+                                        {item.label}
                                     </a>
                                 </li>
                             ))}

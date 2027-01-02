@@ -110,6 +110,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide: how claiming works, l
 
 **Prasanna Lakshan** - Github: [@shan2003034] (https://github.com/shan2003034)
 
+**Kishan Chirantha** - Github: [@kishan-chirantha] (https://github.com/kishan-chirantha)
+
 
 ## 📄 License
 

@@ -86,7 +86,7 @@ const ImageCarousel = ({ images, accentColor }) => {
     );
 };
 
-const ProjectDetail = ({ projectId, onBack }) => {
+const ProjectDetail = ({ projectId, onBack, navigateTo }) => {
     const [loading, setLoading] = useState(true);
     const { scrollYProgress } = useScroll();
     const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
@@ -335,9 +335,9 @@ const ProjectDetail = ({ projectId, onBack }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (!formData.name || !formData.company || !formData.email || !formData.service || !formData.message) {
+        if (!formData.name.trim() || !formData.email.trim() || !formData.service.trim() || !formData.message.trim()) {
             setStatus('error');
-            setErrorMessage('All fields are required. Please fill in the missing information.');
+            setErrorMessage('Please fill in all required fields.');
             return;
         }
         if (!validateEmail(formData.email)) {
@@ -555,7 +555,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
                                     </div>
                                     <div className="flex flex-col space-y-2">
                                         <label className="text-xs md:text-sm font-sans font-semibold text-gray-200 tracking-wide flex items-center gap-2">
-                                            <Building2 size={15} className="text-red-500" /> Company / Organization
+                                            <Building2 size={15} className="text-red-500" /> Company / Organization (Optional)
                                         </label>
                                         <input
                                             type="text"
@@ -563,7 +563,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
                                             value={formData.company}
                                             onChange={handleChange}
                                             className="bg-black/60 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-red-500/70 focus:ring-1 focus:ring-red-500/50 transition-all font-sans text-sm"
-                                            placeholder="e.g. Acme Enterprises"
+                                            placeholder="e.g. Acme Enterprises (Optional)"
                                         />
                                     </div>
                                 </div>
@@ -894,7 +894,7 @@ const ProjectDetail = ({ projectId, onBack }) => {
                 </motion.div>
 
             </div>
-            <Footer />
+            <Footer navigateTo={navigateTo} />
         </div>
     );
 };
